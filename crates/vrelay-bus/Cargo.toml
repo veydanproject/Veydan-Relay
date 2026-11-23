@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# The write queue and the live subjects: NATS JetStream for the program,
+# a bus in memory (feature `memory`) for the tests of the other crates.
+[package]
+name = "vrelay-bus"
+description = "VRelay: the write queue and the live bus, on NATS JetStream"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE"
+
+[features]
+# The bus in memory. Off in the program: only the dev-dependencies of the
+# other crates turn it on (resolver 2 keeps it out of a normal build).
+memory = []
+
+[dependencies]
+vrelay-proto = { path = "../vrelay-proto" }
+vrelay-config = { path = "../vrelay-config" }
+async-trait.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+async-nats.workspace = true
+futures-util.workspace = true
+bytes.workspace = true
+tracing.workspace = true
+bitcoin_hashes.workspace = true
+# The live connection of its own (src/live.rs): a .creds file signs the
+# nonce of the server, as the client of NATS does.
+nkeys.workspace = true
+base64.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+vrelay-bus = { path = ".", features = ["memory"] }
+tokio = { workspace = true, features = ["test-util"] }
+# Signs the events of the tests of the checks of what comes over the bus.
+nostr.workspace = true

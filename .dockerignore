@@ -1,0 +1,6 @@
+# The context of `make image` (deploy/Dockerfile): the three files it
+# copies, nothing else (no sources, no target/, no secrets of a compose).
+*
+!LICENSE
+!THIRD-PARTY-LICENSES.md
+!dist/vrelay

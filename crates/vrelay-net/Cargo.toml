@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# The sockets of vrelay serve: TCP and TLS, the PROXY protocol, the HTTP
+# head, the gate of the keys, the limits of a connection and of an address,
+# the WebSocket frames, one small task a connection, and the seam (the
+# traits `Handler` and `Http`) the rest of the relay plugs into. It knows
+# nothing of Nostr beyond the frames.
+[package]
+name = "vrelay-net"
+description = "VRelay: the sockets, the gate and the WebSocket of the clients"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file.workspace = true
+
+[dependencies]
+vrelay-config = { path = "../vrelay-config" }
+# Only the NIPs of the relay information document.
+vrelay-proto = { path = "../vrelay-proto" }
+bytes.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+rustls.workspace = true
+httparse.workspace = true
+# SHA-1 of the handshake (RFC 6455), SHA-256 of the keys compared.
+ring.workspace = true
+base64.workspace = true
+futures-util.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+# A client written by others: the frames are checked against it.
+tokio-tungstenite.workspace = true
+futures-util.workspace = true
+rcgen.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

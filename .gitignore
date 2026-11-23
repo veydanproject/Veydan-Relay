@@ -1,0 +1,16 @@
+/target/
+/dist/
+/.tools/
+/vrelay.env
+
+# The example of the settings is a tracked file (the root ignores *.env.*).
+!/deploy/vrelay.env.example
+!/deploy/compose/.env.example
+
+# What a compose stack makes at its first start.
+/deploy/secrets/
+/deploy/.env
+/deploy/compose/.env
+
+# The settings of a server of the cluster (deploy/cluster/README.md).
+/deploy/cluster/cluster.env

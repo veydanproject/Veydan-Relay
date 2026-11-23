@@ -1,0 +1,86 @@
+# VRelay (Veydan Relay): the relay of the Veydan network, compatible with
+# Nostr. One program without state of its own in two modes: `serve` holds the
+# connections of the clients (sign-in, the read and write policy, the
+# subscriptions), `write` takes the events from the queue (NATS JetStream),
+# stores them (Cassandra) and hands them to the subscribers. It stands in
+# place of nginx's relay site, vguard, strfry, its router and its timers.
+#
+# Its own workspace and its own lock: this folder becomes the root of a
+# repository (Veydan-Relay). The one path that leaves it is services/common
+# (Veydan-Common), taken by tag in a snapshot.
+#
+# Every crate of crates/ is a member: a crate is added by adding its folder.
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+authors = ["Veydan Project"]
+# PolyForm Perimeter 1.0.1, as the whole project: LICENSE is a copy of the
+# project's, here because this folder is the root of a repository.
+license-file = "LICENSE"
+
+# One version of a dependency for every crate: a crate names it with
+# `workspace = true`. A new dependency is one new line at the end.
+[workspace.dependencies]
+veydan-denied = { git = "https://github.com/veydanproject/Veydan-Common", tag = "v0.1.1" }
+veydan-node = { git = "https://github.com/veydanproject/Veydan-Common", tag = "v0.1.1" }
+
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time", "io-util", "fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "registry", "fmt", "ansi"] }
+url = "2"
+ring = "0.17"
+base64 = "0.22"
+futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
+nostr = { version = "0.45", default-features = false, features = ["std", "os-rng"] }
+# The versions the other parts of Veydan already lock.
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+negentropy = "0.5"
+# vrelay-proto: the event's text shared without a copy, and the two
+# libraries under nostr's verify, called without building its Event.
+bytes = "1"
+secp256k1 = { version = "0.30", default-features = false, features = ["std"] }
+bitcoin_hashes = { version = "1", default-features = false, features = ["std"] }
+
+# Traits with async methods behind a dyn.
+async-trait = "0.1"
+# vrelay-bus: the official client of NATS (Apache-2.0): JetStream, creds
+# files (nkeys), TLS by ring as rustls above.
+async-nats = { version = "0.53", default-features = false, features = ["ring", "jetstream", "nkeys", "nuid", "server_2_10", "server_2_11", "server_2_12", "server_2_14"] }
+# vrelay-store: the client of Cassandra (MIT/Apache-2.0; CQL v4, checked
+# against Apache Cassandra 5.0.9).
+scylla = { version = "1.10", default-features = false }
+# vrelay-net: the head of an HTTP request, TLS on tokio (ring, as rustls
+# above), the open-files limit and keepalive; rcgen for the certificates
+# of the tests.
+httparse = "1"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+libc = "0.2"
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem", "crypto"] }
+# vrelay-bus: the live connection signs the nonce of NATS with the seed of a
+# .creds file (the crate the client of NATS uses).
+nkeys = "0.4"
+
+# The allocator of the program: musl's own, in the static release build, made
+# the relay a third slower and fragile while clients were being added (the
+# measured in a load test: the same code held 6 000 clients built on glibc
+# and 4 000 built static).
+mimalloc = { version = "0.1", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"

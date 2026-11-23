@@ -1,0 +1,44 @@
+[Unit]
+Description=vrelay write (the Veydan relay: takes events from the queue, stores and delivers them)
+After=network-online.target vrelay.service
+Wants=network-online.target
+
+[Service]
+User=vrelay
+Group=vrelay
+EnvironmentFile=/opt/vrelay/etc/vrelay.env
+ExecStart=/opt/vrelay/bin/vrelay write
+Restart=always
+RestartSec=2
+TimeoutStopSec=10
+UMask=0027
+LimitNOFILE=65536
+
+# The relay needs the network and its settings, nothing else of the machine.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_INET AF_INET6
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RemoveIPC=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

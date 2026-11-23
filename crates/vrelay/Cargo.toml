@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# The program: `vrelay serve` joins the sockets, the policy, the index of
+# the subscriptions, the store and the bus in one process; `vrelay write`
+# runs the writer; the rest are the tools of an operator. Only the real
+# store (Cassandra) and the real bus (NATS) are reachable from the binary:
+# the stores and buses in memory are dev-dependencies, for the tests.
+[package]
+name = "vrelay"
+description = "VRelay: the relay of the Veydan network, serve and write"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file.workspace = true
+
+[dependencies]
+mimalloc.workspace = true
+vrelay-config = { path = "../vrelay-config" }
+vrelay-proto = { path = "../vrelay-proto" }
+vrelay-policy = { path = "../vrelay-policy" }
+vrelay-net = { path = "../vrelay-net" }
+vrelay-subs = { path = "../vrelay-subs" }
+vrelay-store = { path = "../vrelay-store" }
+vrelay-bus = { path = "../vrelay-bus" }
+vrelay-writer = { path = "../vrelay-writer" }
+vrelay-neg = { path = "../vrelay-neg" }
+anyhow.workspace = true
+bytes.workspace = true
+clap.workspace = true
+futures-util.workspace = true
+# The random of the challenges, the invites and the name of a relay.
+ring.workspace = true
+# `vrelay access` refuses root (geteuid) and opens no link (O_NOFOLLOW).
+libc.workspace = true
+# The sketches of the statistics endpoint, in base64 (spec/stats.md 3).
+base64.workspace = true
+serde_json.workspace = true
+# `vrelay import -` reads the standard input, `vrelay export` writes the
+# standard output.
+tokio = { workspace = true, features = ["io-std"] }
+# `vrelay probe`: a client of the local listener written by others.
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+# The stores and buses of the failure tests wrap those in memory.
+async-trait.workspace = true
+vrelay-store = { path = "../vrelay-store", features = ["memory"] }
+vrelay-bus = { path = "../vrelay-bus", features = ["memory"] }
+# Signs the events of the tests, as the app does.
+nostr.workspace = true
+# tests/stats.rs reads the answers of the endpoint into the shapes the agent of the server reads.
+serde.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+# tests/transfer.rs drops the keyspaces it made in a Cassandra of the tests.
+scylla.workspace = true

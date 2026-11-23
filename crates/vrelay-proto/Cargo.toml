@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# The words of the protocol: events, filters, the frames of both sides, the
+# live keys and the routing key. No I/O, no async, no config.
+[package]
+name = "vrelay-proto"
+description = "VRelay: the words of the Nostr protocol as VRelay reads and writes them"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+bytes = { workspace = true }
+secp256k1 = { workspace = true }
+bitcoin_hashes = { workspace = true }
+
+[dev-dependencies]
+# Signs the events of the tests and is the reference of the benchmark.
+nostr = { workspace = true }
+# The defaults of the limits, against the questions the clients send.
+vrelay-config = { path = "../vrelay-config" }

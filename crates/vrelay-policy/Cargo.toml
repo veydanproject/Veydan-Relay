@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# The policy of the relay: who signs in, who reads and writes what, the
+# access modes, the invites and the access API, and the exact words of every
+# answer. Pure decisions: no sockets, no async, no clock of its own; the
+# caller passes the time, the random bytes and the settings.
+[package]
+name = "vrelay-policy"
+description = "VRelay: the read and write policy, the sign-in, the access modes and the words of the answers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file.workspace = true
+
+[dependencies]
+vrelay-proto = { path = "../vrelay-proto" }
+vrelay-config = { path = "../vrelay-config" }
+# The denied keys, the closed groups and the members: the reader vguard uses.
+veydan-denied = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# HMAC of the invite codes, sha256 of a NIP-98 body.
+ring = { workspace = true }
+# The Authorization header of NIP-98.
+base64 = { workspace = true }
+# The `relay` tag of an AUTH.
+url = { workspace = true }
+# Whether a key an admin names is a point of the curve.
+secp256k1 = { workspace = true }
+# A frame kept as the bytes it came in.
+bytes = { workspace = true }
+# The access files opened without following a link (O_NOFOLLOW).
+libc = { workspace = true }
+
+[dev-dependencies]
+# Signs the events of the tests, as the app does.
+nostr = { workspace = true }

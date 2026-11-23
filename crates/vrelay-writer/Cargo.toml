@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# The loop of `vrelay write` (spec/design.md, 1, step 4): a job of the
+# queue, the store, the live subjects, the answer to the relay.
+[package]
+name = "vrelay-writer"
+description = "VRelay: the writer, from the queue to the store and the live bus"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE"
+
+[dependencies]
+vrelay-proto = { path = "../vrelay-proto" }
+vrelay-config = { path = "../vrelay-config" }
+vrelay-store = { path = "../vrelay-store" }
+vrelay-bus = { path = "../vrelay-bus" }
+tokio.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+vrelay-bus = { path = "../vrelay-bus", features = ["memory"] }
+async-trait.workspace = true
+# Signs the events of the test of the check of id and signature.
+nostr.workspace = true

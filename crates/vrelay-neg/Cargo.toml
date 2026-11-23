@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# The relay's half of NIP-77 (negentropy): one open sync holds the sealed
+# set of what its filter gave and answers the client's messages, hex in and
+# hex out. No I/O, no async, no config: the limits come in as arguments.
+[package]
+name = "vrelay-neg"
+description = "VRelay: the relay's side of a negentropy sync (NIP-77)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file.workspace = true
+
+[dependencies]
+vrelay-proto = { path = "../vrelay-proto" }
+# The responder; the client side of the same crate is the app's (nostr-sdk).
+negentropy = { workspace = true }

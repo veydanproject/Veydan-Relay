@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# What the relay and the writer ask of the store, and the store: Apache
+# Cassandra (`cassandra`). A store in memory (`memory`, behind the feature of
+# that name) is for the tests of the other crates and is never built into
+# the program.
+[package]
+name = "vrelay-store"
+description = "VRelay: the store of events, Apache Cassandra"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE"
+
+[features]
+# The store in memory, for tests: another crate names it in its
+# dev-dependencies only, so the binary never holds it.
+memory = []
+
+[dependencies]
+vrelay-proto = { path = "../vrelay-proto" }
+vrelay-config = { path = "../vrelay-config" }
+async-trait.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+scylla.workspace = true
+# The warning of a keyspace whose replication differs from the settings.
+tracing.workspace = true
+
+[dev-dependencies]
+# The contract suite runs against the store in memory too.
+vrelay-store = { path = ".", features = ["memory"] }
+tokio = { workspace = true, features = ["test-util"] }

@@ -1,0 +1,19 @@
+# The numbers let through by the literal guard (tests/literals.rs).
+#
+# A time, a size or a limit in the code of a crate of vrelay is a parameter
+# of vrelay-config (src/table.rs), not a number in the code. When a number
+# found is truly no setting (a unit, a format of the protocol), it is listed
+# here, one line each:
+#
+#   <path under crates/> | <a piece of the line, as written> | <why it is no setting>
+#
+# An entry that matches nothing any more fails the test: remove it.
+vrelay/src/stats/hist.rs | const PER_OCTAVE: f64 = 8.0; | the resolution of the histogram of stored_p50_ms (about 9 % a bucket), a unit of its own, no setting
+vrelay/src/stats/hist.rs | (ms.max(0.0) + 1.0).log2() * PER_OCTAVE | the bucket of a time: log2(1 + ms), no limit
+vrelay/src/stats/hist.rs | ((total as f64) * q).ceil().max(1.0) | the rank of a percentile is at least the first, no limit
+vrelay/src/stats/mod.rs | .min(rate.max(1.0)) | the bucket of the rate holds at least one write, no limit
+vrelay-bus/src/live.rs | pub(crate) const MAX_CONTROL_LINE: usize = 64 * 1024; | the longest line of the protocol of NATS taken from a hostile server (INFO of a large cluster fits): a bound of the parser, no setting of an operator
+vrelay-bus/src/live.rs | .chars().take(120).collect(); | the part of a line that does not read shown in the log, no limit
+vrelay-bus/src/live.rs | .chars().take(512).collect()) | the part of an -ERR of NATS kept for the log, no limit
+vrelay-bus/src/nats.rs | const MAX_LISTED: usize = 1 << 24; | the most names a listing of JetStream is read to (a server that pages for ever), far above any queue: a bound of the parser
+vrelay-bus/src/regions.rs | pub(crate) const MAX_BEHIND_MS: u64 = 24 * 3600 * 1000; | the largest backlog a beat of another region is taken to tell, past the life of any job: a bound of hostile input

@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# Who of a relay's connections waits for a live event: the index of the open
+# subscriptions by live key, the memory of the last presence of each key, and
+# the frames of a fan-out made once per subscription id.
+[package]
+name = "vrelay-subs"
+description = "VRelay: the open subscriptions of a relay, its presence memory and its fan-out"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file.workspace = true
+
+[dependencies]
+vrelay-proto = { path = "../vrelay-proto" }
+# The section `presence` the memory is built from.
+vrelay-config = { path = "../vrelay-config" }
+bytes = { workspace = true }

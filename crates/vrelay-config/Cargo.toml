@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Veydan Project
+# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+#
+# The settings of vrelay: one table of every parameter, read from the
+# environment and an env file; the reference (spec/config.md) and the
+# example (deploy/vrelay.env.example) are made from the same table.
+[package]
+name = "vrelay-config"
+description = "VRelay: every setting of the relay, one table read from the environment"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+license-file.workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
+# Only tokio::sync::watch: how the other crates see a reload.
+tokio = { workspace = true }
+url = { workspace = true }
