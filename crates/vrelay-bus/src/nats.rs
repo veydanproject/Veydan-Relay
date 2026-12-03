@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The bus of the program: NATS, JetStream for the queue, plain subjects for
 //! the answers and the live events.
@@ -53,7 +54,7 @@
 //!   the live events: `<live>.e.…` (`crate::subject`), heard by `serve` on a
 //!   connection of its own (`crate::live`), or through this client where
 //!   the server asks TLS;
-//! - with more than one region (`REGION_NAME`, spec/cluster.md 2.2, 2.5),
+//! - with more than one region (`REGION_NAME`),
 //!   each its own JetStream domain: the presence stream also sources the
 //!   presence stream of every other region (`$JS.<domain>.API`), and a
 //!   lookup asks the beats of every region at once (the region's token of
@@ -73,7 +74,7 @@
 //!
 //! Every reply of NATS to this program comes to its own inbox prefix
 //! (`BUS_INBOX_PREFIX` and the mode), so a user of one mode cannot read the
-//! replies of another (spec/security.md 4.2).
+//! replies of another.
 //!
 //! A change of `BUS_STREAMS` or `BUS_PARTITIONS` on a running network: the
 //! subjects of a part depend on both, so `setup` first looks for jobs
@@ -158,7 +159,7 @@ fn ttl_text(term: Option<Duration>) -> String {
 /// by any server that has it (direct get).
 fn presence_config(p: &SharedPresence) -> stream::Config {
     // Of more than one region: the beats of the others too, each region's
-    // under its own subjects (spec/cluster.md 2.2, change 5), and only
+    // under its own subjects, and only
     // those: its stream holds ours as well, sourced, and taking them back
     // is a loop that never ends (NATS 2.15.3 does not stop it).
     let sources = (!p.sources.is_empty()).then(|| {
@@ -232,7 +233,7 @@ fn presence_differs(want: &stream::Config, got: &stream::Config) -> (Vec<&'stati
 }
 
 /// A stream of another region as a source: through the API of its domain,
-/// no prefix of delivery (spec/cluster.md 2.2, tried with 2.15.3).
+/// no prefix of delivery (tried with 2.15.3).
 fn source_of(r: &Remote) -> stream::Source {
     stream::Source {
         name: r.stream.clone(),
@@ -320,8 +321,8 @@ pub struct NatsBus {
     live_by_client: Arc<AtomicBool>,
     /// The side of a writer, made by its first `jobs`.
     writer: OnceLock<WriterSide>,
-    /// The beats of the other regions, heard from the first `live`
-    /// (spec/cluster.md 2.6); never with one region.
+    /// The beats of the other regions, heard from the first `live`;
+    /// never with one region.
     watch: Arc<OnceLock<Arc<RegionWatch>>>,
     /// The stream of the presence found other than `migrate` makes it
     /// ([`Bus::keep_presence`]): no beat is kept in it or read from it.
@@ -379,7 +380,7 @@ impl NatsBus {
             (None, Some(p)) => ConnectOptions::with_user_and_password(s.username.clone(), p.expose().to_string()),
             (None, None) => ConnectOptions::new(),
         };
-        // The replies of NATS to this mode only (spec/cluster.md 3, change 8).
+        // The replies of NATS to this mode only.
         let opts = if s.inbox.is_empty() { opts } else { opts.custom_inbox_prefix(&s.inbox) };
         let lost = Arc::new(AtomicBool::new(false));
         let lost_at = Arc::new(AtomicU64::new(0));
@@ -1121,8 +1122,8 @@ impl Bus for NatsBus {
 }
 
 impl NatsBus {
-    /// With other regions: hears their beats on the live side, once
-    /// (spec/cluster.md 2.6). One region: nothing.
+    /// With other regions: hears their beats on the live side, once.
+    /// One region: nothing.
     async fn hear_beats(&self) -> Result<(), BusError> {
         let Some(r) = self.s.regions.as_ref().filter(|r| !r.peers.is_empty()) else { return Ok(()) };
         if self.watch.get().is_some() {

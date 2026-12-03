@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The paths of the endpoint (spec/stats.md 5, 6, 8, 9, 12), on the plain
+//! The paths of the endpoint, on the plain
 //! listener of vrelay-net (`STATS_LISTEN`): `serve` answers all four,
 //! `write` the load of its process alone. Every answer is JSON with
 //! `"v": 1`; an error is `{"error": <word>, "message": <text>}`. The
 //! listener lets through only the requests that carry the token and come
-//! from no browser (vrelay-net plain.rs, spec/stats.md 1).
+//! from no browser (vrelay-net plain.rs).
 
 use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -26,7 +27,7 @@ pub(crate) const NOW: &str = "/stats/v1/now";
 pub(crate) const DAYS: &str = "/stats/v1/days";
 pub(crate) const LAST_SEEN: &str = "/stats/v1/last-seen";
 pub(crate) const NODE: &str = "/stats/v1/node";
-/// The last seen of keys forgotten (an account removed): spec/stats.md 8.
+/// The last seen of keys forgotten (an account removed).
 pub(crate) const FORGET: &str = "/stats/v1/forget";
 
 const OK: u16 = 200;

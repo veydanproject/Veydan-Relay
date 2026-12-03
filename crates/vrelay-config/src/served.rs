@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The tags a question may name a key by (spec/compat.md 5): `#p`, `#h`,
+//! The tags a question may name a key by: `#p`, `#h`,
 //! `#d`, `#e`, `#c`, `#s`. Only these are indexed in the store, published
 //! live and listened on; the store, the bus and the index of the
 //! subscriptions take them from here so that the three agree.
@@ -12,8 +13,7 @@
 
 use std::collections::HashSet;
 
-/// The names, in the order the store chooses the leading tag of a filter
-/// (spec/design.md 2).
+/// The names, in the order the store chooses the leading tag of a filter.
 pub const TAG_NAMES: &[u8] = b"pedhcs";
 
 /// Whether a question may name a key by tag `name`.

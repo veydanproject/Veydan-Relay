@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Veydan Project
-# SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+# SPDX-License-Identifier: AGPL-3.0-only
+# Additional terms of the licence (its section 7): NOTICE.md
 #
 # The program: `vrelay serve` joins the sockets, the policy, the index of
 # the subscriptions, the store and the bus in one process; `vrelay write`
@@ -34,7 +35,7 @@ futures-util.workspace = true
 ring.workspace = true
 # `vrelay access` refuses root (geteuid) and opens no link (O_NOFOLLOW).
 libc.workspace = true
-# The sketches of the statistics endpoint, in base64 (spec/stats.md 3).
+# The sketches of the statistics endpoint, in base64.
 base64.workspace = true
 serde_json.workspace = true
 # `vrelay import -` reads the standard input, `vrelay export` writes the

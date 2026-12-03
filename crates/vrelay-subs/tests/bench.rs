@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The index under the load of one `serve` process, timed on the machine
 //! that runs it:
 //! `cargo test --release -p vrelay-subs --test bench -- --ignored --nocapture --test-threads 1`
 //!
 //! 100 000 connections (`VRELAY_SUBS_BENCH_CONNS` for another number),
-//! each with the subscriptions the app opens (spec/compat.md, section 5;
-//! spec/design.md, section 2). Memory is counted by the allocator of this
+//! each with the subscriptions the app opens. Memory is counted by the allocator of this
 //! test binary: the bytes asked for, not the allocator's own overhead.
 
 mod common;

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The contract of `Store` (lib.rs, spec/compat.md 5 and 6), run against
+//! The contract of `Store` (lib.rs), run against
 //! both stores: the one in memory always, Cassandra when
 //! `VRELAY_TEST_CASSANDRA=<host:port>` names a node (a keyspace of its own
 //! is made for the run and dropped after it).
@@ -551,6 +552,14 @@ async fn wraps_not_by_author(s: &dyn Store, t: T) -> R {
     same!(q(s, &format!(r#"{{"kinds":[1059],"authors":["{k}"]}}"#), 500, t.now).await?.len(), 0, "a wrap by its author");
     let by_p = q(s, &format!(r##"{{"authors":["{k}"],"#p":["{}"]}}"##, t.pk(2)), 500, t.now).await?;
     same!(ids(&by_p), vec![t.id(1)], "a wrap by its p and author");
+    // The journal of a group is signed by a key used once, as an event of
+    // the group is: found by its `#h`, never by its author.
+    let g = t.v("g");
+    let j = e(&t.id(3), &k, t.now - 4, 1009).tag(&["h", &g]).build();
+    put(s, &j, FOREVER).await?;
+    same!(q(s, &format!(r#"{{"kinds":[1009],"authors":["{k}"]}}"#), 500, t.now).await?.len(), 0, "a journal by its author");
+    same!(ids(&q(s, &format!(r#"{{"authors":["{k}"]}}"#), 500, t.now).await?), vec![t.id(2)], "authors alone, with a journal");
+    same!(ids(&q(s, &format!(r##"{{"kinds":[9,20009,1009],"#h":["{g}"]}}"##), 500, t.now).await?), vec![t.id(3)], "a journal by its h");
     Ok(())
 }
 
@@ -596,7 +605,7 @@ async fn items_match_query(s: &dyn Store, t: T) -> R {
     Ok(())
 }
 
-/// The shapes of spec/design.md, section 2, each against the answer worked
+/// The shapes of the questions, each against the answer worked
 /// out by hand.
 async fn design_shapes(s: &dyn Store, t: T) -> R {
     let me = t.pk(1);
@@ -865,7 +874,7 @@ macro_rules! run_cases {
     }};
 }
 
-/// The tables of the statistics (spec/stats.md 7, 8): a day a node and
+/// The tables of the statistics: a day a node and
 /// period, written whole again; a last seen whose newest time stays
 /// whatever the order of the writes.
 async fn statistics(s: &dyn Store, t: T) -> R {
@@ -1255,7 +1264,7 @@ async fn versions_at_once_memory() {
     versions_at_once(&[s.clone(), s], now()).await.unwrap();
 }
 
-/// spec/tuning.md 2 and 3: `migrate` brings the options of a keyspace made
+/// `migrate` brings the options of a keyspace made
 /// before (here set back to those of the version before: one-day windows,
 /// read repair, the skip-list memtable, 16 KiB chunks of `latest`) to the
 /// settings by online ALTERs, and a second `migrate` changes nothing (the

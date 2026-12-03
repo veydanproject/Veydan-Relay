@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The rules of the crate, one test or more each. The shapes are those the
 //! apps send (Veydan-Space: crates/messenger/ingress/src/filters.rs,
@@ -18,7 +19,7 @@ const NOW: u64 = 1_800_000_000;
 
 const FL: FilterLimits = FilterLimits { max_tag_names: 3 };
 const ML: MsgLimits = MsgLimits::unbounded(64, FL);
-/// spec/compat.md, section 6.
+/// The limits of the old stack.
 const EL: EventLimits = EventLimits {
     max_bytes: 131_072,
     max_tags: 2_000,

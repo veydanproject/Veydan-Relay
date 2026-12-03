@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! `vrelay`: the relay of the Veydan network.
 //!
@@ -235,8 +236,8 @@ async fn stop_signal() {
 }
 
 /// The modes as the inbox of NATS names them (`BUS_INBOX_PREFIX`): the
-/// replies to each come where only its user of NATS may read
-/// (spec/security.md 4.2). A `migrate` at the start of `serve` or `write`
+/// replies to each come where only its user of NATS may read.
+/// A `migrate` at the start of `serve` or `write`
 /// is of that mode, with its user.
 const SERVE: &str = "serve";
 const WRITE: &str = "write";
@@ -357,7 +358,7 @@ async fn write(config: Config, levels: LevelHandle, hup: Signal) -> anyhow::Resu
     let (store, bus) = open(&config, WRITE).await?;
     let bus: Arc<dyn Bus> = bus;
     let w = Arc::new(vrelay_writer::Writer::new(vrelay_writer::Settings::from_config(&config), store.clone(), bus.clone()));
-    // The load of this process on its own loopback socket (spec/stats.md 12).
+    // The load of this process on its own loopback socket.
     let stats = match (vrelay::bind_stats(&config).await, config.stats.node_name(vrelay_net::host_name())) {
         (Some(listener), Ok(node)) => {
             let info = vrelay::node_info(&config, &*store, node).await;

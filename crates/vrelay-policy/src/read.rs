@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! Who reads what (vguard's policy.rs and session.rs, spec/compat.md 4).
+//! Who reads what (vguard's policy.rs and session.rs).
 //!
 //! The relay holds gift wraps (kinds 1059, 21059) addressed by `#p` and
 //! the events of groups (9, 20009) named by `#h`. Their contents are
@@ -115,8 +116,8 @@ pub fn check_filter(f: &Filter, authed: Option<&PubKey>) -> Result<(), Refusal> 
 
 /// Whether a filter names a key of the store and of the live bus: ids,
 /// authors, or a tag a question may name (`vrelay_config::served`). One
-/// that does not (kinds alone, a tag of another name alone) is a peer's
-/// (spec/compat.md 5): served live from every event of the network.
+/// that does not (kinds alone, a tag of another name alone) is a peer's:
+/// served live from every event of the network.
 pub fn keyed(f: &Filter) -> bool {
     f.by_ids() || f.authors().is_some_and(|a| !a.is_empty()) || f.tags().iter().any(|t| vrelay_config::served::tag(t.name()) && !t.values().is_empty())
 }
@@ -138,7 +139,7 @@ pub fn without_idle_keyless(filters: &[Filter], authed: Option<&PubKey>) -> Opti
 /// ["veydan"]}` was keyed by its `d`, a name every user's beat shares, and
 /// heard every presence beat of the network, live and from memory). The
 /// app asks presence by its contacts (`kinds [30315], authors […], #d
-/// ["veydan"]`, spec/compat.md 5); a `d` that is a secret (a link code,
+/// ["veydan"]`); a `d` that is a secret (a link code,
 /// `kinds [30078], #d [code]`) is no kind of presence and passes.
 pub fn presence_by_d(filters: &[Filter], presence: &[u16]) -> Option<Refusal> {
     filters
@@ -256,7 +257,7 @@ pub fn read(session: &mut Session, settings: &Settings, lists: &Lists, q: Questi
 #[allow(clippy::too_many_arguments)]
 fn question(session: &mut Session, settings: &Settings, lists: &Lists, who: &Who, authed: Option<&PubKey>, sub: SubId, filters: Vec<Filter>, req: bool) -> Verdict {
     if !req {
-        // spec/compat.md 10: no client uses COUNT; a peer's is answered.
+        // No client uses COUNT; a peer's is answered.
         return Verdict::Refuse(Reply::send(vec![Frame::closed(&sub, Refusal::Restricted(words::COUNT_FOR_PEERS).message())]));
     }
     // A filter of no key that asks nothing stored is answered with nothing
@@ -487,7 +488,7 @@ mod tests {
             (json!({"kinds": [0], "authors": [OTHER]}), None, "ok"),
             (json!({"kinds": [3], "authors": [ME], "limit": 1}), None, "ok"),
             (json!({"kinds": [10002]}), None, "restricted"),
-            // A key the store and the live bus know (spec/compat.md 5): kinds
+            // A key the store and the live bus know: kinds
             // alone, or a tag of another name alone, are for peers.
             (json!({"kinds": [1], "#t": ["x"]}), None, "restricted"),
             (json!({"kinds": [1], "#t": ["x"], "authors": [OTHER]}), None, "ok"),
@@ -608,7 +609,7 @@ mod tests {
         assert!(refused(&v, "CLOSED", "auth-required:"), "{v:?}");
         sign_in(&mut session, &s, &keys, &lists);
 
-        // A COUNT of a client: no client sends one (spec/compat.md 10).
+        // A COUNT of a client: no client sends one.
         for filters in [json!({"kinds": [1059], "#p": [me]}), json!({"kinds": [0], "authors": [other]}), json!({"kinds": [1059]})] {
             let v = read(&mut session, &s, &lists, count("k", &[filters]));
             assert!(refused(&v, "CLOSED", "restricted: COUNT is answered for peers only"), "{v:?}");

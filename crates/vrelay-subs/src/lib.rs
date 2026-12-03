@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! vrelay-subs: who of this relay's connections waits for a live event
-//! (spec/design.md, sections 1 and 4).
+//! vrelay-subs: who of this relay's connections waits for a live event.
 //!
 //! - [`Index`]: the open subscriptions of the process by live key. A live
 //!   event comes from the bus once per process; [`Index::matches`] finds
@@ -27,7 +27,7 @@
 //!
 //! The live part of a subscription: `since` and `until` hold as written
 //! (a live event dated outside them is not given), `limit` does not: it
-//! bounds the stored answer only (spec/compat.md, section 5).
+//! bounds the stored answer only.
 
 mod fanout;
 mod index;

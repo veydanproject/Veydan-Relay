@@ -67,7 +67,7 @@ x-relay-env: &relay-env
   VRELAY_LOG_LEVEL: ${RELAY_LOG_LEVEL:-info}
 
 x-relay: &relay
-  image: ${RELAY_IMAGE:-rookbeam/vrelay}:${RELAY_TAG:-0.1.0}
+  image: ${RELAY_IMAGE:-rookbeam/vrelay}:${RELAY_TAG:-0.1.1}
   <<: [*hardened, *logging]
   profiles: ["relay"]
   # The control sockets (VRELAY_ADMIN_CONTROL_DIR).
@@ -103,7 +103,7 @@ services:
     entrypoint: ["/bin/bash", "/vd/cassandra-entrypoint.sh"]
     command: ["cassandra", "-f"]
     # An init as PID 1 reaps the JVM's children: without it `docker rm -f`
-    # left a zombie the daemon could not remove (seen in a load test).
+    # left a zombie the daemon could not remove.
     init: true
     # The config is copied here (compose/cassandra-entrypoint.sh); exec: JNA
     # links its native library from there.
@@ -119,8 +119,8 @@ services:
       CASSANDRA_ENDPOINT_SNITCH: ${CASSANDRA_SNITCH:-GossipingPropertyFileSnitch}
       CASSANDRA_NUM_TOKENS: ${CASSANDRA_NUM_TOKENS:-16}
       # -XX:+AlwaysPreTouch: the heap is touched at the start, not at the
-      # first collection (a fresh node's first one took 3 s in a load test and
-      # timed out every request).
+      # first collection (a fresh node's first one can take seconds and time
+      # out every request).
       JVM_EXTRA_OPTS: ${CASSANDRA_JVM_EXTRA_OPTS:--XX:+AlwaysPreTouch -Xlog:gc:file=/var/log/cassandra/gc.log:time,uptime:filecount=2,filesize=10m}
     mem_limit: ${CASSANDRA_MEM_LIMIT:-2560m}
     pids_limit: 4096

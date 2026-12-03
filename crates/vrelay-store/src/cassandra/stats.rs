@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The tables of the statistics endpoint (spec/stats.md 7, 8):
+//! The tables of the statistics endpoint:
 //! `stats_day` and `stats_last_seen`, made by `vrelay migrate` (schema.rs).
 //!
 //! The statements are prepared by their first use, not at the open of the

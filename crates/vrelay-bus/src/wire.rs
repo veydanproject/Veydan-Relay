@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! What travels on the bus beside the events: the answers of a writer, and
 //! the headers of a message of the queue.
@@ -17,7 +18,7 @@ use crate::{Ack, Outcome};
 pub(crate) const FROM_HEADER: &str = "Vrelay-From";
 
 /// A gone notice of the outbox of a region: the unix second its id is
-/// deleted until; none: for ever (spec/cluster.md 2.5).
+/// deleted until; none: for ever.
 pub(crate) const UNTIL_HEADER: &str = "Vrelay-Gone-Until";
 
 /// One answer more at the end of `out`.

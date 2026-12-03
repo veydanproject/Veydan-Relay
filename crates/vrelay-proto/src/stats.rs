@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The words of the statistics endpoint (spec/stats.md): the keyed hash of
+//! The words of the statistics endpoint: the keyed hash of
 //! a key, the HyperLogLog sketch, the days and the periods, and the limits
-//! of the contract, held to the golden vectors of stats.md 11 (the relay
+//! of the contract, held to golden vectors (the relay
 //! depends on no crate of the control centre).
 //!
 //! - The hash: `K_E = HMAC-SHA256(K, "vrelay-stats/1/epoch/<E>")`, then the
@@ -341,7 +342,7 @@ mod tests {
         hex(sha256::Hash::hash(bytes).as_byte_array())
     }
 
-    /// stats.md 11.
+    /// The golden vectors.
     #[test]
     fn the_golden_vectors_of_stats_md() {
         let stats_key: Vec<u8> = (0u8..32).collect();

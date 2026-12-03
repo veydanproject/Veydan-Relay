@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! `vrelay import` and `vrelay export` (src/transfer.rs), on the store in
 //! memory always and on Cassandra when `VRELAY_TEST_CASSANDRA=<host:port>`

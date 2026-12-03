@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! What one value cannot say alone: unknown names, and the rules between
 //! parameters.
@@ -141,7 +142,7 @@ fn stats_rules(c: &Config, problems: &mut Vec<String>) {
     let Some(addr) = c.stats.listen else { return };
     if !addr.ip().is_loopback() {
         problems.push(format!(
-            "VRELAY_STATS_LISTEN={addr}: not a loopback address; the endpoint is for the agent of this host alone (spec/stats.md 1)"
+            "VRELAY_STATS_LISTEN={addr}: not a loopback address; the endpoint is for the agent of this host alone"
         ));
     }
     // A token a guess could find is none.
@@ -308,7 +309,7 @@ fn store_rules(c: &Config, problems: &mut Vec<String>) {
             bad(format!("VRELAY_STORE_LOCAL_DC: needed by {name}={}", level.as_str()));
         }
         // Any other level waits for the other datacenters, or may be
-        // answered by one of them (spec/cluster.md 1.2).
+        // answered by one of them.
         if dcs.len() > 1 && !local {
             bad(format!("{name}: {} with more than one datacenter in VRELAY_STORE_REPLICATION; only local_quorum or local_one", level.as_str()));
         }
@@ -386,7 +387,7 @@ fn region_name_ok(name: &str) -> bool {
     name.chars().next().is_some_and(|c| c.is_ascii_lowercase()) && name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
 }
 
-/// The names of more than one region (spec/cluster.md 2.2): every name of
+/// The names of more than one region: every name of
 /// this region's JetStream holds the region, so that those of the others
 /// can be made of it, and no two regions share a subject a stream takes.
 fn region_rules(c: &Config, problems: &mut Vec<String>) {
@@ -451,7 +452,7 @@ fn region_rules(c: &Config, problems: &mut Vec<String>) {
             bad(format!("VRELAY_REGION_BEAT_PREFIX and {name}: the subjects overlap"));
         }
     }
-    // The beat (spec/cluster.md 2.6): one late beat is no gap.
+    // The beat: one late beat is no gap.
     if r.silence_ms < r.beat_ms.saturating_mul(2) {
         bad(format!(
             "VRELAY_REGION_SILENCE_MS ({}) is below twice VRELAY_REGION_BEAT_MS ({}); one late beat would open a gap",

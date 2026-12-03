@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The settings of more than one region (spec/cluster.md 2.2): the names of
+//! The settings of more than one region: the names of
 //! a region hold it, so those of the others are made of them.
 
 use vrelay_config::Config;
@@ -13,7 +14,7 @@ fn base() -> Vec<(String, String)> {
         .collect()
 }
 
-/// The settings of `eu` as spec/cluster.md 2.2 gives them.
+/// The settings of a region `eu` of a cluster.
 fn eu() -> Vec<(String, String)> {
     let mut v = base();
     v.extend(

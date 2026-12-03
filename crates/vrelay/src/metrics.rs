@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The counters of `serve` beyond those of the sockets: what the clients
 //! asked and wrote, what the writers answered, what the live bus brought.
@@ -205,7 +206,7 @@ counters! {
     /// Of them, closed (a beat came back).
     region_gaps_closed,
     /// Breaks of the live stream of other regions shorter than
-    /// `REGION_SILENCE_MS` (spec/cluster.md 2.6), a catch-up each: beats of
+    /// `REGION_SILENCE_MS`, a catch-up each: beats of
     /// a relay there lost on the way (a jump).
     region_breaks_jump,
     /// The same: a relay there beats in a new session of its NATS (an
@@ -276,7 +277,7 @@ counters! {
     /// Reads of another region's datacenter that failed (a catch-up, a
     /// merge).
     region_reads_failed,
-    /// Requests to the statistics endpoint (spec/stats.md).
+    /// Requests to the statistics endpoint.
     stats_requests,
     /// Sketches of a day written to the store.
     stats_flushes,

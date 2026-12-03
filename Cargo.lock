@@ -2499,12 +2499,12 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "veydan-denied"
-version = "0.1.1"
-source = "git+https://github.com/veydanproject/Veydan-Common?tag=v0.1.1#4560b035f743fd6c02202f14b35fa574da104e2f"
+version = "0.1.2"
+source = "git+https://github.com/veydanproject/Veydan-Common?tag=v0.1.2#dae0e78a15d7f828032df6fe57fc8c6287c823fa"
 
 [[package]]
 name = "vrelay"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2536,7 +2536,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-bus"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-nats",
  "async-trait",
@@ -2557,7 +2557,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "thiserror",
  "tokio",
@@ -2566,7 +2566,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-neg"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "negentropy",
  "vrelay-proto",
@@ -2574,7 +2574,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-net"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -2595,7 +2595,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-policy"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -2613,7 +2613,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-proto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bitcoin_hashes 1.2.0",
  "bytes",
@@ -2626,7 +2626,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -2641,7 +2641,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-subs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "vrelay-config",
@@ -2650,7 +2650,7 @@ dependencies = [
 
 [[package]]
 name = "vrelay-writer"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "nostr",

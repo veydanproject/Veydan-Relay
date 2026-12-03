@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! A plain HTTP/1.1 listener of its own, for an endpoint on loopback (the
-//! statistics, spec/stats.md 1): the parser of the HTTP side (http.rs), one
+//! statistics): the parser of the HTTP side (http.rs), one
 //! request a connection, at most so many answered at once. No gate, no
 //! TLS, no limits of an address: its callers are on the same host.
 //!

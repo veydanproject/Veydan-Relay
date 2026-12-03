@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! After a gap of the live bus (its connection lost and back, or live
 //! events dropped by a relay slower than the bus): every open subscription
 //! catches up from the store on what it may have missed, and a client sees
-//! nothing of it but events that come late (spec/design.md, 3, "After a
-//! gap").
+//! nothing of it but events that come late.
 //!
 //! - What is asked: every filter of every open subscription split into one
 //!   question a key it listens on, its `limit` dropped (that is for the
@@ -42,7 +42,7 @@
 //!   within the margin before the gap may get again an event of its stored
 //!   answer: the client keeps events by id.
 //!
-//! After a gap of another region (spec/cluster.md 2.6: no beat of it heard
+//! After a gap of another region (no beat of it heard
 //! for `REGION_SILENCE_MS`, then its first beat), a round read in that
 //! region's datacenter ([`vrelay_store::Store::query_arrived_in`],
 //! `LOCAL_QUORUM` coordinated there): it holds what that region took during
@@ -90,7 +90,7 @@
 //!   trailing passes do not send a subscription an event twice, and an
 //!   event one subscription had is still sent another. The ids heard live
 //!   are the relay's ([`Heard`]); no catch-up adds to them.
-//! - Each catch-up has a trailing pass (spec/cluster.md 2.6): its window
+//! - Each catch-up has a trailing pass: its window
 //!   read again once what it lacked can be in the store: an event taken
 //!   around a restart, stored after the first read, and published live
 //!   while the subscriptions were not held again. Of the live bus, once they
@@ -332,7 +332,7 @@ struct Pending {
     /// round goes on from there (a round began again from the newest event
     /// of every question, and never got further than its first pages).
     cursors: Arc<Mutex<HashMap<String, Cursor>>>,
-    /// The trailing pass of a catch-up done once (spec/cluster.md 2.6): the
+    /// The trailing pass of a catch-up done once: the
     /// same window read again once what it lacked can be in the store;
     /// while `wait` is some, its round waits for that.
     trailing: bool,
@@ -630,8 +630,8 @@ fn region_ends(relay: &Relay, last: &Gaps, now: &Gaps, pending: &mut Vec<Pending
     }
 }
 
-/// The breaks of other regions shorter than the silence told since `last`
-/// (spec/cluster.md 2.6): the counters, a catch-up each (or joined to the
+/// The breaks of other regions shorter than the silence told since `last`:
+/// the counters, a catch-up each (or joined to the
 /// one that waits). A jump is the link's, whose copies of the store may be
 /// late too: the stored answers are merged as after a gap; an epoch or this
 /// relay's own reconnect is a NATS's, and the datacenters' link is not
@@ -1282,8 +1282,8 @@ async fn local_round(relay: &Arc<Relay>, mut l: LocalCatch) -> Option<LocalCatch
 }
 
 /// The beat of this region, every `REGION_BEAT_MS`, with the age of the
-/// oldest event of this relay waiting for its writer (spec/cluster.md
-/// 2.6). Started only with other regions.
+/// oldest event of this relay waiting for its writer.
+/// Started only with other regions.
 pub(crate) async fn beats(relay: Arc<Relay>) {
     let mut t = tokio::time::interval(relay.live.get().region.beat_ms);
     t.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);

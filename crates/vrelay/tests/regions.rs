@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! A cut of the link between two regions (spec/cluster.md 2.6, change 7):
+//! A cut of the link between two regions:
 //! `eu` and `us` in one process, each a `serve` and a writer on a bus in
 //! memory and a datacenter of its own. The buses are linked as the leaf
 //! link joins two NATS (live events and beats cross while it is up); the
@@ -813,7 +814,7 @@ async fn a_req_gets_the_event_of_the_other_region_that_came_before_its_interest_
     us.stop();
 }
 
-// ---- breaks shorter than the silence (spec/cluster.md 2.6) ----
+// ---- breaks shorter than the silence ----
 
 /// A silence no test reaches: whatever is caught up below is caught up by
 /// a break, never by a gap.

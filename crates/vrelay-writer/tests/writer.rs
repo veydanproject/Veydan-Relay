@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The writer on the bus in memory and a small store of these tests (the
 //! real store in memory is vrelay-store's).
@@ -14,6 +15,7 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::time::timeout;
 use vrelay_bus::memory::MemoryBus;
 use vrelay_bus::{Ack, Bus, Outcome, RelayName, Submit};
+use vrelay_config::Term;
 use vrelay_proto::{newer, Event, EventId, Filter, LiveKey, PubKey};
 use vrelay_store::{Doomed, Keep, LimitSettings, Put, Queued, Store, StoreError};
 use vrelay_writer::{keep, words, Settings, Writer};
@@ -188,8 +190,7 @@ fn settings() -> Settings {
         retry_first: Duration::from_millis(10),
         retry_max: Duration::from_millis(40),
         max_attempts: 3,
-        retention: Duration::from_secs(90 * 86_400),
-        retention_kinds: vec![1059, 9],
+        term: Term { keep: Duration::from_secs(90 * 86_400), kinds: vec![1059, 9], backdated_kinds: vec![1059], backdated: Duration::from_secs(2 * 86_400) },
         settle_most: Duration::from_secs(5),
         // The events of these tests carry no signature.
         verify: false,
@@ -715,18 +716,32 @@ async fn the_keep_of_an_event() {
     let plain = ev(1, 1, t, &[]);
     assert_eq!(keep(&plain, t, &s), Ok(Keep { secs: None }));
     let wrap = ev(1059, 1, t - 86_400, &[("p", &hex64(2))]);
-    assert_eq!(keep(&wrap, t, &s), Ok(Keep { secs: Some(89 * 86_400) }), "the term counts from created_at");
+    assert_eq!(keep(&wrap, t, &s), Ok(Keep { secs: Some(91 * 86_400) }), "the term counts from created_at and the allowance of NIP-59");
+    let group = ev(9, 1, t - 86_400, &[("h", "g")]);
+    assert_eq!(keep(&group, t, &s), Ok(Keep { secs: Some(89 * 86_400) }), "a kind not dated back: from created_at alone");
     let soon = ev(1059, 1, t, &[("p", &hex64(2)), ("expiration", &(t + 60).to_string())]);
     assert_eq!(keep(&soon, t, &s), Ok(Keep { secs: Some(60) }), "the shorter");
     let later = ev(1, 1, t, &[("expiration", &(t + 60).to_string())]);
     assert_eq!(keep(&later, t, &s), Ok(Keep { secs: Some(60) }));
     let ancient = ev(9, 1, t - 100 * 86_400, &[("h", "g")]);
-    assert_eq!(keep(&ancient, t, &s), Ok(Keep { secs: Some(1) }), "past its term: kept a second");
+    assert_eq!(keep(&ancient, t, &s), Ok(Keep { secs: Some(1) }), "past its term in the queue: kept a second");
     let expired = ev(1, 1, t - 10, &[("expiration", &t.to_string())]);
     assert_eq!(keep(&expired, t, &s), Err(words::EXPIRED));
     let mut forever = s.clone();
-    forever.retention = Duration::ZERO;
+    forever.term.keep = Duration::ZERO;
     assert_eq!(keep(&wrap, t, &forever), Ok(Keep { secs: None }));
+    // A week, as the servers keep: a wrap its author dated two days back
+    // lives seven days from now, not five; an event of a group as before.
+    let mut week = s.clone();
+    week.term.keep = Duration::from_secs(7 * 86_400);
+    let backdated = ev(1059, 1, t - 2 * 86_400, &[("p", &hex64(2))]);
+    assert_eq!(keep(&backdated, t, &week), Ok(Keep { secs: Some(7 * 86_400) }), "seven days of real time");
+    let fresh = ev(1059, 1, t, &[("p", &hex64(2))]);
+    assert_eq!(keep(&fresh, t, &week), Ok(Keep { secs: Some(9 * 86_400) }), "not dated back: the allowance on top");
+    let ahead = ev(1059, 1, t + 30 * 86_400, &[("p", &hex64(2))]);
+    assert_eq!(keep(&ahead, t, &week), Ok(Keep { secs: Some(9 * 86_400) }), "a clock ahead stretches nothing");
+    let of_group = ev(9, 1, t - 2 * 86_400, &[("h", "g")]);
+    assert_eq!(keep(&of_group, t, &week), Ok(Keep { secs: Some(5 * 86_400) }), "kind 9: from created_at, unchanged");
     let _ = LiveKey::Author(*plain.pubkey());
 }
 
@@ -959,7 +974,7 @@ async fn count_for(d: Duration, acks: &mut mpsc::Receiver<Ack>, answered: &mut H
 }
 
 /// Two regions on two buses in memory joined, each its writer and its
-/// store (spec/cluster.md 2.5).
+/// store.
 async fn two_regions() -> (World, World) {
     let (eu, us) = (world(settings()).await, world(settings()).await);
     MemoryBus::join(&eu.bus, "eu", &us.bus, "us");
@@ -1054,7 +1069,7 @@ async fn a_remote_deletion_waits_for_the_target_queued_here_before_it_came() {
 
 /// The two NATS regions of vrelay-bus `tests/regions.rs`
 /// (`VRELAY_TEST_REGIONS=eu=<host:port>,us=<host:port>`,
-/// `VRELAY_TEST_REGIONS_PASSWORD`), the users of `deploy/cluster/nats/`.
+/// `VRELAY_TEST_REGIONS_PASSWORD`), the users of NATS of a cluster.
 fn nats_regions() -> Option<(String, String, String)> {
     let spec = std::env::var("VRELAY_TEST_REGIONS").ok().filter(|v| !v.is_empty())?;
     let pw = std::env::var("VRELAY_TEST_REGIONS_PASSWORD").expect("VRELAY_TEST_REGIONS_PASSWORD");
@@ -1063,7 +1078,7 @@ fn nats_regions() -> Option<(String, String, String)> {
 }
 
 /// The bus of region `r` (the other `peer`) as `user`, its names those of
-/// spec/cluster.md 2.2.
+/// a cluster.
 async fn region_bus(r: &str, peer: &str, addr: &str, user: &str, pw: &str) -> Arc<vrelay_bus::nats::NatsBus> {
     let dir = std::env::temp_dir().join(format!("vrelay-writer-regions-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();

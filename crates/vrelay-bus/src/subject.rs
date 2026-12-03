@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The subjects of the live bus, made of [`LiveKey`]s (spec/design.md, 3).
+//! The subjects of the live bus, made of [`LiveKey`]s.
 //!
 //! An event is published once per key of its tags, each subject naming its
 //! author and its id too, and the first of them marked:
@@ -21,8 +22,8 @@
 //! `<o>` is who published it: `e` a stored event (`vrelay write`, after its
 //! put), `x` an event that is only live (`vrelay serve`: an ephemeral kind,
 //! a presence beat). NATS lets each user publish its own token alone, so a
-//! holder of serve's credential cannot say an event is stored
-//! (spec/security.md 4.2); a relay listens on both, and checks the id and
+//! holder of serve's credential cannot say an event is stored;
+//! a relay listens on both, and checks the id and
 //! the signature of whatever comes all the same.
 //!
 //! So an event costs one publish per key of a tag (at least one), not two

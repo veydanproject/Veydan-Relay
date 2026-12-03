@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! vrelay: the program (spec/design.md, 4). `vrelay serve` is [`Serve`]:
+//! vrelay: the program. `vrelay serve` is [`Serve`]:
 //! the sockets of vrelay-net with a handler that runs every frame through
 //! vrelay-policy, answers questions from the store (vrelay-store) and the
 //! memories of the relay (presence, ephemeral events), hands events to the
@@ -10,7 +11,7 @@
 //! store of Cassandra and the bus of NATS only; [`Serve::bind`] takes any
 //! `Store` and `Bus`, so the tests run it on the ones in memory.
 //!
-//! Beside them, the statistics endpoint (spec/stats.md, `stats`): its own
+//! Beside them, the statistics endpoint (`stats`): its own
 //! loopback socket (`STATS_LISTEN`), the numbers of the users with the key
 //! of the network, the load of the process.
 
@@ -158,7 +159,7 @@ impl Serve {
             tokio::spawn(tasks::timers(relay.clone(), net.clone())),
             tokio::spawn(tasks::settings(relay.clone())),
         ];
-        // The beat of this region, where there are others (spec/cluster.md 2.6).
+        // The beat of this region, where there are others.
         if relay.regions_on {
             tasks.push(tokio::spawn(catchup::beats(relay.clone())));
         }

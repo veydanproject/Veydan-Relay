@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! Reading the indexes newest first: one walk per key (a tag value or an
 //! author) goes down its buckets, reads every shard (and table) of a bucket
@@ -136,7 +137,7 @@ impl Walk {
     /// Whether the rows of `table` come without their text. Those of
     /// `addr_tag` never do: of the versions of one address the newest alone
     /// is given, told by its `d`, which only the text holds (mod.rs,
-    /// `newest_only`; spec/cluster.md 1.5).
+    /// `newest_only`).
     fn light(&self, table: Table) -> bool {
         self.range.light && table != Table::AddrTag
     }

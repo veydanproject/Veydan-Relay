@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The store of the program: Apache Cassandra (5.0), by the `scylla` driver.
 //! The tables are in `schema.rs`, the walk of the indexes in `walk.rs`.
@@ -57,7 +58,7 @@
 //! version in `seen` up to its time goes. The cost: one read more a put of
 //! a replaceable or addressable event.
 //!
-//! Datacenters (spec/cluster.md 1.2, 2.6). Every connection of the store
+//! Datacenters. Every connection of the store
 //! is in this datacenter (`STORE_LOCAL_DC`): a host filter opens no pool to
 //! a node of another, and no request fails over to one. The one exception
 //! is a read of another region's datacenter (`Store::query_in`,
@@ -108,7 +109,7 @@ use walk::{Merge, Range, Row, Table, Walk};
 /// The longest TTL CQL takes: twenty years (a fact of Cassandra).
 const TWENTY_YEARS: u64 = 630_720_000;
 
-/// When a key is spread over more partitions (spec/design.md, 2: a hot
+/// When a key is spread over more partitions (a hot
 /// key). Off when not given: every key is one partition a bucket.
 /// `VRELAY_STORE_SHARD_ROWS` (0: off), `VRELAY_STORE_MAX_SHARDS`,
 /// `VRELAY_STORE_COUNTED_KEYS`: [`Options::from_config`].
@@ -1471,8 +1472,8 @@ fn row_of(json: String) -> Result<Row, StoreError> {
 }
 
 /// The replicated versions of one address in a stored answer: a version
-/// left behind when two regions put two versions at once (spec/cluster.md
-/// 1.5) stays in `addr_tag` (and `event`) until the next version of that
+/// left behind when two regions put two versions at once
+/// stays in `addr_tag` (and `event`) until the next version of that
 /// address is put. Of rows sorted newest first (`created_at` descending,
 /// then the id: NIP-01's order of replacement) the first of each `(pubkey,
 /// kind, d)` is kept. A row without its text is kept as it is (a row of
@@ -1679,7 +1680,7 @@ pub struct CassandraStore {
     /// What a reader of another datacenter is opened with.
     cfg: Config,
     options: Options,
-    /// The readers of the other datacenters (spec/cluster.md 2.6), each its
+    /// The readers of the other datacenters, each its
     /// own session, opened by the first question to it and kept.
     remote: tokio::sync::Mutex<HashMap<String, Arc<Inner>>>,
     /// The statements of the statistics (stats.rs), prepared by their
@@ -1777,7 +1778,7 @@ impl CassandraStore {
     /// The reader of datacenter `dc`, another than this one: its session
     /// and statements, made by its first question (a failure is told and
     /// tried again by the next). Its reads are `LOCAL_QUORUM` coordinated
-    /// there (spec/cluster.md 1.2): they see every event that datacenter
+    /// there: they see every event that datacenter
     /// confirmed, whether or not its copy has reached this one.
     async fn remote(&self, dc: &str) -> Result<Arc<Inner>, StoreError> {
         let s = &self.cfg.store;

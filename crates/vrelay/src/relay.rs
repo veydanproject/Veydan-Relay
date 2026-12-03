@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! `serve`: one connection's frames through the policy to the store, the
 //! bus and the index, in the steps the crate documentation of vrelay-policy
@@ -494,7 +495,7 @@ pub struct Relay {
     key_rates: Mutex<HashMap<vrelay_proto::PubKey, Arc<Mutex<Bucket>>>>,
 }
 
-/// A region whose gap ended lately (spec/cluster.md 2.6): the copies of what
+/// A region whose gap ended lately: the copies of what
 /// it took during the gap may not be in this datacenter yet.
 pub(crate) struct Settle {
     /// The region, and its datacenter.
@@ -1237,8 +1238,8 @@ impl Front {
         lock(&c.sh.holder.addr.buckets).churn.spend(at, n);
     }
 
-    /// A COUNT: a peer's only (the policy refuses a client's, spec/compat.md
-    /// 10), a heavy question.
+    /// A COUNT: a peer's only (the policy refuses a client's),
+    /// a heavy question.
     async fn count(&self, c: &mut Conn, run: Run) {
         let r = self.0.clone();
         add(&r.counters.counts);

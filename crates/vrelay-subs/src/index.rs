@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The index: who of this relay's connections waits for a live event.
 //!
@@ -122,7 +123,7 @@ impl Pre {
 
 impl Sub {
     /// Whether any of its filters takes `e`. `limit` takes no part: it
-    /// bounds the stored answer only (spec/compat.md, section 5).
+    /// bounds the stored answer only.
     fn takes(&self, e: &Event) -> bool {
         match &self.pre {
             Some(p) => p.passes(e) && (p.whole || self.filters[0].matches(e)),

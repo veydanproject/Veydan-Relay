@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The table: every parameter of vrelay, once.
 //!
@@ -348,7 +349,7 @@ table! {
         /// The longest `authors` of one filter.
         max_filter_authors: Count = "4000", [1 ..= 1_000_000], reload, "new: the app asks the profiles and the presence of all its contacts in one filter, not cut, the differential run against the old stack 1 000; a frame of 256 KiB holds 3 900 keys at most, so the frame is the bound";
         /// The longest `kinds` of one filter.
-        max_filter_kinds: Count = "64", [1 ..= 65_536], reload, "new: the app asks 2 kinds at most, the differential run against the old stack 3";
+        max_filter_kinds: Count = "64", [1 ..= 65_536], reload, "new: the app asks 3 kinds at most (9, 20009 and 1009 by #h), the differential run against the old stack 3";
         /// The most values of one tag (`#p`, `#h`, `#d`, …) of one filter.
         max_filter_tag_values: Count = "4000", [1 ..= 1_000_000], reload, "new: VPush asks 500 a chunk, the app every group of a server in one `#h`, not cut, 16 `#d` of its relations; 3 900 group ids of 64 hex fill a frame";
         /// The lengths of all the lists of one filter multiplied (ids,
@@ -356,7 +357,7 @@ table! {
         /// to where its lists are crossed (the presence of the network is
         /// looked up by author × kind × `d`); more: `invalid: at most …
         /// combinations …`.
-        max_filter_product: Count = "10000", [1 ..= 1_000_000_000], reload, "new: the lists of one filter multiply; the app's largest is every group of a server × 2 kinds (#h with 9 and 20009)";
+        max_filter_product: Count = "10000", [1 ..= 1_000_000_000], reload, "new: the lists of one filter multiply; the app's largest is every group of a server × 3 kinds (#h with 9, 20009 and 1009)";
         /// The most events a COUNT counts.
         max_count_limit: Count = "1000000", [1 ..= 1_000_000_000], reload, "strfry maxFilterLimitCount";
         /// The longest subscription id (NIP-01: 64).
@@ -376,7 +377,7 @@ table! {
         /// together (about 40 bytes each); past it a new sync is answered so.
         max_sync_items: Count = "20000000", [1 ..= 1_000_000_000], reload, "new: about 800 MB";
         /// Of one event, the distinct values of the tags the contract asks by
-        /// (`#p`, `#h`, `#d`, `#e`, `#c`, `#s`; spec/compat.md 5) that are
+        /// (`#p`, `#h`, `#d`, `#e`, `#c`, `#s`) that are
         /// indexed and published live, the first in its order. The event is
         /// stored whole all the same and found by its id and its author; the
         /// tags of other names are never indexed.
@@ -434,7 +435,7 @@ table! {
         /// A client gets its challenge as the connection opens (`true`), or, as
         /// the old stack did, only with its first question that needs the
         /// sign-in, after `VRELAY_AUTH_CHALLENGE_WAIT_MS` (`false`).
-        challenge_at_open: Flag = "true", [], reload, "new (spec/compat.md 3); false is vguard's way";
+        challenge_at_open: Flag = "true", [], reload, "new; false is vguard's way";
         /// How far the `created_at` of an AUTH may be from now (3 days: the
         /// clock of many a phone is off by hours).
         clock_skew_secs: Secs = "259200", [1 ..= 31_536_000], reload, "vguard limits.auth_skew_secs";
@@ -526,11 +527,11 @@ table! {
         /// agree.
         replication_factor: Count = "1", [1 ..= 15], restart, "new";
         /// Copies of each row a datacenter, every datacenter of the cluster:
-        /// `eu:1,us:1` (spec/cluster.md 1.1). Empty: this datacenter alone,
+        /// `eu:1,us:1`. Empty: this datacenter alone,
         /// `VRELAY_STORE_REPLICATION_FACTOR` copies. `migrate` makes the
         /// keyspace so and, when it is there, compares it and prints the
         /// `ALTER KEYSPACE` a difference needs; it never alters it.
-        replication: DcFactors = "", [], restart, "new: spec/cluster.md 1.1, one datacenter a region";
+        replication: DcFactors = "", [], restart, "new: one datacenter a region";
         /// The consistency of writes: the OK of an event waits for it.
         write_consistency: Consistency = "local_quorum", [], restart, "new, to be measured";
         /// The consistency of reads; with writes at local_quorum, a read sees
@@ -640,15 +641,15 @@ table! {
         /// They spread the queue over the streams and the writers; they keep
         /// no order. `migrate` refuses a change that would strand the jobs
         /// queued in a part.
-        partitions: Count = "4", [1 ..= 4096], restart, "measured (vrelay-writer tests/bench.rs, submit_then_drain, spec/design.md 3): into one Cassandra 4 parts drained 30 000 events a second where 64 drained 18 000, at less than half the CPU of NATS";
+        partitions: Count = "4", [1 ..= 4096], restart, "measured (vrelay-writer tests/bench.rs, submit_then_drain): into one Cassandra 4 parts drained 30 000 events a second where 64 drained 18 000, at less than half the CPU of NATS";
         /// Jobs of one part handed out at once, to every writer together; each
         /// is acknowledged on its own.
-        window: Count = "128", [1 ..= 65_536], restart, "measured (spec/design.md 3): 1 was the wall of a load test, 64 to 256 drain alike with Cassandra";
+        window: Count = "128", [1 ..= 65_536], restart, "measured: 1 was the wall of a load test, 64 to 256 drain alike with Cassandra";
         /// The streams the parts are split over (part `n` in stream
         /// `n mod streams`), each with its own leader; 1: one stream named
         /// as below, more: `<stream>_<n>`. `migrate` refuses a change while
         /// jobs are queued.
-        streams: Count = "1", [1 ..= 64], restart, "new; 2 or 4 cost NATS less even on one server (spec/design.md 3)";
+        streams: Count = "1", [1 ..= 64], restart, "new; 2 or 4 cost NATS less even on one server";
         /// The stream of the write queue.
         stream: Ident = "VRELAY_WRITE", [], restart, "new";
         /// The subjects of the write queue: `<prefix>.<partition>`.
@@ -662,8 +663,8 @@ table! {
         /// The replies of NATS to a program (JetStream's words, the jobs
         /// pulled, a lookup of presence) come to `<prefix>.<mode>.…`
         /// (`serve`, `write`, `migrate`, `import`), so a user of NATS may be
-        /// let read the replies of its own mode only (spec/security.md 4.2).
-        inbox_prefix: Subject = "_INBOX.vrelay", [], restart, "new: spec/cluster.md 3, change 8; the client's own was _INBOX";
+        /// let read the replies of its own mode only.
+        inbox_prefix: Subject = "_INBOX.vrelay", [], restart, "new: the client's own was _INBOX";
         /// Live events and answers waiting for a relay slower than the bus; past
         /// them a live event is lost, counted, and the open subscriptions are
         /// asked of the store again.
@@ -681,7 +682,7 @@ table! {
         /// kept for ever had one for ever: about 227 bytes each, and a queue
         /// full of them refuses every event); past it a copy of the event sent
         /// again would be stored again.
-        gone_keep_days: Days = "400", [1 ..= 36_500], restart, "new: spec/tuning.md (gone marks with Nats-TTL never); the app sends an event again for an hour";
+        gone_keep_days: Days = "400", [1 ..= 36_500], restart, "new: gone marks with Nats-TTL never; the app sends an event again for an hour";
         /// Copies of the stream (1 to 5; 3 on a cluster of three).
         stream_replicas: Count = "1", [1 ..= 5], restart, "new";
         /// An event not written by then leaves the queue.
@@ -740,7 +741,7 @@ table! {
         /// kept in a stream of NATS in memory, the last of each address,
         /// and a question of presence by `authors` asks it (one request for
         /// all its authors). Off: each relay knows the beats it took.
-        shared: Flag = "true", [], restart, "new: the old stack answered from its store; spec/design.md 1, \"Presence shared\"";
+        shared: Flag = "true", [], restart, "new: the old stack answered from its store, \"Presence shared\"";
         /// The stream of NATS that keeps them (in memory).
         stream: Ident = "VRELAY_PRESENCE", [], restart, "new";
         /// Its subjects: `<prefix>.<pubkey>.<kind>.<d>`.
@@ -765,10 +766,10 @@ table! {
         /// Lookups of the presence of the network in flight at once, this
         /// process; one more waits up to `PRESENCE_LOOKUP_MS`, then the
         /// relay answers from its own memory.
-        recalls: Count = "64", [1 ..= 65_536], restart, "new: a lookup of 500 contacts is 4 ms of NATS (spec/design.md 1)";
+        recalls: Count = "64", [1 ..= 65_536], restart, "new: a lookup of 500 contacts is 4 ms of NATS";
     }
 
-    /// The regions of a network of more than one (spec/cluster.md): each its
+    /// The regions of a network of more than one: each its
     /// own NATS, a JetStream domain, joined by a leaf link, and its own
     /// datacenter of Cassandra. The presence stream of a region sources the
     /// others', and the deletions of each reach the others by an outbox.
@@ -776,52 +777,52 @@ table! {
     section region: Region = "REGION" {
         /// The name of this region, lower-case letters and digits, a letter
         /// first (`eu`). Then every name of its JetStream holds it, set for
-        /// this region (spec/cluster.md 2.2): `BUS_QUEUE_PREFIX`,
+        /// this region: `BUS_QUEUE_PREFIX`,
         /// `BUS_ACK_PREFIX`, `PRESENCE_SUBJECT_PREFIX` and `REGION_OUT_PREFIX`
         /// as one of their tokens (`vrelay.eu.write`), `BUS_STREAM`,
         /// `PRESENCE_STREAM`, `REGION_OUT_STREAM` and `REGION_IN_STREAM`
         /// as their last part after `_`, in upper case (`VRELAY_WRITE_EU`);
         /// those of another region are the same with its name. Empty: one
         /// region.
-        name: Text = "", [], restart, "new: spec/cluster.md 0 and 2.2";
+        name: Text = "", [], restart, "new";
         /// The other regions, `<name>` or `<name>:<domain>` (the JetStream
         /// domain of its NATS; its name when not given): their presence
         /// streams and their outboxes are sourced through `$JS.<domain>.API`.
-        peers: List<Text> = "", [], restart, "new: spec/cluster.md 2.2, changes 5 and 6";
+        peers: List<Text> = "", [], restart, "new";
         /// The outbox of this region's deletions, a stream in file: each
         /// kind 5 its writers took, on `<REGION_OUT_PREFIX>.del`, and each id
         /// they deleted, on `<REGION_OUT_PREFIX>.gone.<id>` with the rest of
         /// its life. Every other region sources it.
-        out_stream: Ident = "VRELAY_OUT", [], restart, "new: spec/cluster.md 2.2";
+        out_stream: Ident = "VRELAY_OUT", [], restart, "new";
         /// The subjects of that outbox.
-        out_prefix: Subject = "vrelay.out", [], restart, "new: spec/cluster.md 2.2";
+        out_prefix: Subject = "vrelay.out", [], restart, "new";
         /// The inbox of this region: the outboxes of the other regions,
         /// sourced; its writers take what comes there.
-        in_stream: Ident = "VRELAY_IN", [], restart, "new: spec/cluster.md 2.2";
+        in_stream: Ident = "VRELAY_IN", [], restart, "new";
         /// The durable consumer of the inbox, shared by the writers.
         in_consumer: Ident = "vrelay_in", [], restart, "new";
         /// How long the outbox and the inbox keep a deletion: longer than the
         /// longest a region may be away and come back with its data.
-        max_age_secs: Secs = "1209600", [86_400 ..= 31_536_000], restart, "spec/cluster.md 2.2: 14 days, above the 10 days of gc_grace_seconds";
+        max_age_secs: Secs = "1209600", [86_400 ..= 31_536_000], restart, "14 days, above the 10 days of gc_grace_seconds";
         /// The most bytes each of the outbox and the inbox holds. A full
         /// outbox refuses (the deletion is tried again); a full inbox drops
         /// its oldest.
         stream_max_bytes: Bytes64 = "268435456", [1_048_576 ..= 1 << 50], restart, "new: a kind 5 is rare, a gone notice is its id";
-        /// The beat of a region (spec/cluster.md 2.6): every `serve` publishes
+        /// The beat of a region: every `serve` publishes
         /// one on `<prefix>.<REGION_NAME>` and hears those of the peers on its
         /// live connection. A region not heard for `REGION_SILENCE_MS` is a
         /// gap of that region: its live events do not reach this one. The
         /// datacenter of Cassandra of a peer is its name.
-        beat_prefix: Subject = "vrelay.region", [], restart, "spec/cluster.md 2.6; the users of deploy/cluster/nats allow it";
+        beat_prefix: Subject = "vrelay.region", [], restart, "new: the users of NATS of a cluster allow it";
         /// How often each `serve` publishes the beat.
-        beat_ms: Millis = "1000", [10 ..= 60_000], restart, "spec/cluster.md 2.6";
+        beat_ms: Millis = "1000", [10 ..= 60_000], restart, "new";
         /// No beat of a peer for this long opens a gap of that region, begun
         /// at the last beat heard; its first beat after closes it, and every
         /// open subscription catches up from that region's datacenter. At
         /// least twice `REGION_BEAT_MS`.
-        silence_ms: Millis = "3000", [20 ..= 600_000], restart, "spec/cluster.md 2.6: three beats";
+        silence_ms: Millis = "3000", [20 ..= 600_000], restart, "three beats";
         /// The senders of beats of one peer region a relay keeps, to see a
-        /// beat of one of them lost (spec/cluster.md 2.6); past it the one
+        /// beat of one of them lost; past it the one
         /// heard longest ago is forgotten.
         max_senders: Count = "256", [1 ..= 100_000], restart, "new: far more serves than a region runs; a holder of the credential of serve beating under new names holds no more memory";
         /// For this long after a gap of a region closed, a stored answer
@@ -829,7 +830,7 @@ table! {
         /// region's datacenter and merged: the copies of what it took during
         /// the gap may not be here yet (hints are still being replayed). 0:
         /// never.
-        settle_secs: Secs = "600", [0 ..= 86_400], reload, "spec/cluster.md 2.6: a guess at the replay of a short cut, test T7 measures it";
+        settle_secs: Secs = "600", [0 ..= 86_400], reload, "a guess at the replay of a short cut, test T7 measures it";
         /// Rounds of the catch-up after a gap of a region, while that
         /// region's datacenter cannot be read (its Cassandra was what was
         /// down); past them it is given up, and what it would have found
@@ -837,7 +838,7 @@ table! {
         catchup_tries: Count = "12", [1 ..= 1000], reload, "new: with the waits below, six minutes";
         /// The first wait before such a round is tried again; doubled each
         /// time up to the one below.
-        catchup_retry_first_ms: Millis = "1000", [1 ..= 600_000], reload, "new: spec/cluster.md 2.6 said the next beat";
+        catchup_retry_first_ms: Millis = "1000", [1 ..= 600_000], reload, "new: said the next beat";
         /// The longest wait between two rounds.
         catchup_retry_max_ms: Millis = "60000", [1 ..= 3_600_000], reload, "new: a Cassandra restarted is back in a minute";
         /// For this long from the first round of a catch-up, the wait
@@ -926,7 +927,9 @@ table! {
         gap_margin_secs: Secs = "5", [1 ..= 86_400], reload, "new: the skew of NTP clocks and the path queue, writer, live bus are milliseconds; a backlog is added as measured";
         /// Kinds whose authors date them back: a catch-up reads them that much
         /// further back by `created_at`, and keeps those the queue took since
-        /// the gap.
+        /// the gap; their term of keeping (`RETENTION_DAYS`) counts from that
+        /// much after `created_at`. The writer takes a change of these two
+        /// at its restart.
         gap_backdated_kinds: List<EventKind> = "1059", [], reload, "NIP-59 (gift wraps)";
         /// How far back those kinds are dated.
         gap_backdated_secs: Secs = "172800", [0 ..= 31_536_000], reload, "NIP-59: up to two days";
@@ -971,9 +974,8 @@ table! {
         /// A stored answer that waits this long for its turn of the store, or
         /// for room of the answers, is counted (`read_waited`,
         /// `answer_bytes_busy`) and waits on as long as its connection is open:
-        /// the turns are a queue (a capacity test of a restart: a close `1013`
-        /// here made every client come back and ask again, and the relay never
-        /// caught up). A sync, and a read of the relay's own (a catch-up), is
+        /// the turns are a queue (a close `1013` here would make every client
+        /// come back and ask again). A sync, and a read of the relay's own (a catch-up), is
         /// given up past it (`NEG-ERR`, the app asks by a REQ).
         read_wait_ms: Millis = "20000", [1 ..= 600_000], reload, "new: the app reconnects in 10 ± 3 s";
         /// Tries of a stored answer whose read failed (the store not reached,
@@ -1094,7 +1096,7 @@ table! {
     /// The writer, `vrelay write`.
     section write: Write = "WRITE" {
         /// Jobs of the queue in hand at once, over all its parts.
-        concurrency: Count = "256", [1 ..= 65_536], restart, "measured (spec/design.md 3): 256 drained a quarter faster than 64 into one Cassandra";
+        concurrency: Count = "256", [1 ..= 65_536], restart, "measured: 256 drained a quarter faster than 64 into one Cassandra";
         /// The fewest jobs the writer keeps in flight when the store is slow
         /// or does not answer: the limit of the store (`STORE_LIMIT_*`) moves
         /// between this and the concurrency above.
@@ -1123,10 +1125,15 @@ table! {
 
     /// How long the messages are kept.
     section retention: Retention = "RETENTION" {
-        /// Days the kinds below are kept; 0: for ever; else at least 7 (a phone
-        /// off for a week must not miss its messages).
+        /// Days the kinds below are kept, from their `created_at` (a kind of
+        /// `SUBS_GAP_BACKDATED_KINDS` from `SUBS_GAP_BACKDATED_SECS` after it,
+        /// as its author dates it back); one already past its term is refused
+        /// (`invalid: older than this relay keeps`). 0: for ever; else at least
+        /// 7 (a phone off for a week must not miss its messages).
         days: Days = "90", [0 ..= 36_500], restart, "RELAY_RETENTION_DAYS of the kit (run.sh)";
-        /// The kinds it applies to: gift wraps and group events.
+        /// The kinds it applies to: gift wraps and the messages of groups;
+        /// every other kind (the journal of a group, 1009, among them) is kept
+        /// for ever.
         kinds: List<EventKind> = "1059,9", [], restart, "the kit's retention.sh";
     }
 
@@ -1162,7 +1169,7 @@ table! {
         write_migrates: Flag = "true", [], restart, "new";
     }
 
-    /// The statistics endpoint (spec/stats.md): numbers and sketches of the
+    /// The statistics endpoint: numbers and sketches of the
     /// users for the agent of this server, on a loopback socket of its own.
     /// `vrelay serve` answers every path; `vrelay write` the load of its
     /// process alone (`/stats/v1/node`), on its own address (the kit gives
@@ -1175,12 +1182,12 @@ table! {
         /// plain HTTP, no token, the boundary is the loopback. An address
         /// that cannot be bound is told in the log and the relay runs on
         /// without it.
-        listen: Opt<Addr> = "127.0.0.1:7783", [], restart, "new: spec/stats.md 1 (the default of the agent of the server)";
+        listen: Opt<Addr> = "127.0.0.1:7783", [], restart, "new: the default of the agent of the server";
         /// The key of the network: 64 hex on one line, the same on every
         /// relay of the network, in a file 0600 of the vrelay user
         /// (`MESH_STATS_KEY` of the kit). Without it nothing about a user is
         /// counted or kept: no sketch, no last seen (503 `no_key`).
-        key: HexKeyFile = "", [], restart, "new: spec/stats.md 2";
+        key: HexKeyFile = "", [], restart, "new";
         /// The token every request of the endpoint carries (`Authorization:
         /// Bearer <token>`), at least 32 characters on one line, in a file the
         /// relay and the agent of the server read and no other user (the
@@ -1191,17 +1198,17 @@ table! {
         /// The name of this process in the store: `[a-z0-9.-]`, at most 64;
         /// empty: the host name. Two processes of one cluster must not share
         /// it: each writes its own rows of the days.
-        node: NodeName = "", [], restart, "new: spec/stats.md 7";
+        node: NodeName = "", [], restart, "new";
         /// How often the sketches of today are written to the store when they
         /// changed.
-        flush_secs: Secs = "60", [10 ..= 600], restart, "new: spec/stats.md 7";
+        flush_secs: Secs = "60", [10 ..= 600], restart, "new";
         /// How long a stored sketch of a day lives (its TTL): above the 30
         /// days the control centre merges, with room for a late read.
-        day_keep_days: Days = "40", [35 ..= 400], restart, "new: spec/stats.md 7";
+        day_keep_days: Days = "40", [35 ..= 400], restart, "new";
         /// A key still connected is written again this often (a crash leaves
         /// a time at most this old); a key that comes back within it is not
         /// written at its sign-in.
-        last_seen_every_secs: Secs = "1800", [300 ..= 86_400], restart, "new: spec/stats.md 8";
+        last_seen_every_secs: Secs = "1800", [300 ..= 86_400], restart, "new";
         /// A key this process never wrote is written only when one of its
         /// connections has lived this long or asked or wrote something past
         /// its sign-in: a sign-in that does nothing else adds no row.
@@ -1211,30 +1218,30 @@ table! {
         /// one past it is not written and waits for a later sweep.
         last_seen_new_per_addr_per_min: PerMin = "30", [1 ..= 1_000_000], restart, "new: a new user is a rare event of an address; throwaway keys were 43 M rows a day";
         /// The most writes of last seen a second, this process.
-        last_seen_writes_per_sec: PerSec = "500", [1 ..= 100_000], restart, "new: spec/stats.md 8, about 560 a second at a million keys";
+        last_seen_writes_per_sec: PerSec = "500", [1 ..= 100_000], restart, "new: about 560 a second at a million keys";
         /// How long a stored last seen lives (its TTL).
-        last_seen_keep_days: Days = "400", [30 ..= 3650], restart, "new: spec/stats.md 8; the accounts of the cloud show it for a yearly subscription (the rows of throwaway keys are bounded at the write: STATS_LAST_SEEN_FIRST_SECS, _NEW_PER_ADDR_PER_MIN)";
+        last_seen_keep_days: Days = "400", [30 ..= 3650], restart, "new: the accounts of the cloud show it for a yearly subscription (the rows of throwaway keys are bounded at the write: STATS_LAST_SEEN_FIRST_SECS, _NEW_PER_ADDR_PER_MIN)";
         /// How often the keys still connected are looked at for the write
         /// above; the writes over the limit of a second wait for the next
         /// look.
-        last_seen_sweep_secs: Secs = "60", [1 ..= 3600], restart, "new: spec/stats.md 8, a sweep each minute";
+        last_seen_sweep_secs: Secs = "60", [1 ..= 3600], restart, "new: a sweep each minute";
         /// Writes of last seen waiting for their turn; past it the oldest is
         /// dropped (counted `last_seen_dropped`).
-        last_seen_queue: Count = "100000", [1 ..= 10_000_000], restart, "new: spec/stats.md 8";
+        last_seen_queue: Count = "100000", [1 ..= 10_000_000], restart, "new";
         /// Writes of last seen in flight at once.
         last_seen_concurrency: Count = "16", [1 ..= 1024], restart, "new, to be measured";
         /// Keys asked of the store in one read of last seen (`IN (…)`).
-        last_seen_read_keys: Count = "100", [1 ..= 1000], restart, "new: spec/stats.md 8, parts of 100";
+        last_seen_read_keys: Count = "100", [1 ..= 1000], restart, "new: parts of 100";
         /// The shards of the map of the keys connected, each behind a lock of
         /// its own.
         shards: Count = "64", [1 ..= 65_536], restart, "new, to be measured";
         /// Requests answered at once; one more is answered 429 `busy`.
-        max_requests: Count = "4", [1 ..= 256], restart, "new: spec/stats.md 1";
+        max_requests: Count = "4", [1 ..= 256], restart, "new";
         /// Sockets of the endpoint held at once, read or waiting; one more is
         /// closed unread.
         max_connections: Count = "16", [1 ..= 65_536], restart, "new: a second security review, a flood of sockets of a local user held the endpoint";
         /// The largest body of a request; larger is 413 `too_large`.
-        max_body_bytes: Bytes = "131072", [1024 ..= 1 << 20], restart, "new: spec/stats.md 1, 128 KiB";
+        max_body_bytes: Bytes = "131072", [1024 ..= 1 << 20], restart, "new: 128 KiB";
         /// The longest head of a request.
         max_head_bytes: Bytes = "8192", [1024 ..= 1 << 20], restart, "new: a request of the agent of the server is a few lines";
         /// A request (its head and body) is read within this, or the
@@ -1243,7 +1250,7 @@ table! {
         /// The window of `stored_p50_ms` and `stored_p95_ms` of
         /// `/stats/v1/node`: the time from an EVENT taken to its writer's
         /// stored answer, over this many last seconds.
-        stored_window_secs: Secs = "60", [1 ..= 3600], restart, "new: spec/stats.md 12";
+        stored_window_secs: Secs = "60", [1 ..= 3600], restart, "new";
         /// At a clean stop the writes of last seen still waiting are written
         /// for this long at most (after the connections have closed).
         stop_ms: Millis = "1000", [0 ..= 60_000], restart, "new: within TimeoutStopSec with NET_SHUTDOWN_SECS";

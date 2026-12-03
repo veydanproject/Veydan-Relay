@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! What the relay and the writer ask of the store (spec/design.md, 2).
+//! What the relay and the writer ask of the store.
 //! The store of the program is Cassandra (`cassandra`); a store in memory
 //! (`memory`, behind the feature of that name) is for the tests of the
 //! other crates and is never a mode of the program.
@@ -18,7 +19,7 @@
 //! - The writer puts what the queue gives with [`Store::put_queued`]: the
 //!   first delivery of a regular event is written without a look whether
 //!   it is there (the queue refuses a deleted id and takes the same event
-//!   once in its window: spec/design.md, 1, "Who decides"), at the time the
+//!   once in its window), at the time the
 //!   queue took it. A deletion is written later than that time for any copy
 //!   queued before it, so such a copy, written after the deletion, stays
 //!   deleted.
@@ -37,8 +38,7 @@
 //!   it is stored.
 //! - A stored answer holds one version of an address, the newest (NIP-01),
 //!   also when the store still has an older one: two regions that put two
-//!   versions at once leave the older's rows until the next version comes
-//!   (spec/cluster.md 1.5).
+//!   versions at once leave the older's rows until the next version comes.
 //! - A filter with no `ids`, no `authors` and no tag is `Unsupported`: it is
 //!   for a peer, served live only.
 
@@ -180,7 +180,7 @@ pub struct Scan {
     pub next: Option<Vec<u8>>,
 }
 
-/// One stored sketch of a day of a node (spec/stats.md 7, `stats_day`).
+/// One stored sketch of a day of a node (`stats_day`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DayRow {
     /// Days since 1970-01-01, UTC.
@@ -248,7 +248,7 @@ pub trait Store: Send + Sync + 'static {
     /// [`Store::query`] read in another datacenter `dc` of the cluster,
     /// coordinated there at `LOCAL_QUORUM`: it holds every event that
     /// datacenter's region took, whether or not its copy has reached this
-    /// one (spec/cluster.md 2.6, a stored answer within `REGION_SETTLE_SECS`
+    /// one (a stored answer within `REGION_SETTLE_SECS`
     /// of a gap of that region, merged with this datacenter's by the
     /// caller). `dc` this datacenter: [`Store::query`]. A datacenter the
     /// keyspace keeps no copy in is [`StoreError::Settings`]; one not
@@ -260,8 +260,8 @@ pub trait Store: Send + Sync + 'static {
     }
 
     /// [`Store::query_arrived`] read in another datacenter `dc`, as
-    /// [`Store::query_in`]: the catch-up after a gap of that region
-    /// (spec/cluster.md 2.6), for what arrived there since `since_us`.
+    /// [`Store::query_in`]: the catch-up after a gap of that region,
+    /// for what arrived there since `since_us`.
     async fn query_arrived_in(&self, dc: &str, filter: &Filter, cap: usize, now: u64, since_us: i64) -> Result<Vec<Event>, StoreError> {
         let _ = dc;
         self.query_arrived(filter, cap, now, since_us).await
@@ -320,7 +320,7 @@ pub trait Store: Send + Sync + 'static {
     /// The store answers and its tables are there.
     async fn ready(&self) -> Result<(), StoreError>;
 
-    // ---- the statistics endpoint (spec/stats.md 7 and 8) ----
+    // ---- the statistics endpoint ----
 
     /// Writes the sketch of `day` (days since 1970) of `node` under the
     /// period `epoch`, whole, living `ttl_secs`: a row a node, never shared.
@@ -352,7 +352,7 @@ pub trait Store: Send + Sync + 'static {
 
     /// The last seen of `keys` forgotten: deleted as of now, so a write
     /// that tells an earlier time is lost and a later sign-in is written
-    /// again (spec/stats.md 8).
+    /// again.
     async fn last_seen_forget(&self, keys: &[[u8; 32]]) -> Result<(), StoreError> {
         let _ = keys;
         Err(StoreError::Unsupported("this store keeps no statistics".into()))

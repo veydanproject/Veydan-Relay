@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The promises of a bus (the crate's documentation), checked on both: the
 //! bus in memory always, NATS when `VRELAY_TEST_NATS=<host:port>` names one

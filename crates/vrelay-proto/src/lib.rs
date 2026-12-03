@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! vrelay-proto: the words of the protocol, as VRelay reads and writes them
-//! (spec/design.md, section 4; spec/compat.md is the contract).
+//! vrelay-proto: the words of the protocol, as VRelay reads and writes them.
 //!
 //! No I/O, no async, no config. The facts of the protocol live here as
 //! constants (kinds, lengths, NIPs); a number an operator may change is an
@@ -51,6 +51,9 @@ pub mod kind {
     pub const DELETION: u16 = 5;
     /// An event of a group, under its `h`.
     pub const GROUP_EVENT: u16 = 9;
+    /// The journal of a group (its operations and the chain of its keys),
+    /// under its `h`, kept for ever.
+    pub const GROUP_JOURNAL: u16 = 1009;
     /// A gift wrap (NIP-59), given by its `p`.
     pub const GIFT_WRAP: u16 = 1059;
     /// The sealed content of a channel, under its `h`.

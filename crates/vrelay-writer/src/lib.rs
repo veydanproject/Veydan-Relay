@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! `vrelay-writer`: the loop of `vrelay write` (spec/design.md, 1, step 4).
+//! `vrelay-writer`: the loop of `vrelay write`.
 //!
 //! The jobs of every part it takes are handled side by side, as many puts
 //! at once over all the parts as the limit of the store gives
@@ -9,12 +10,12 @@
 //! between `WRITE_CONCURRENCY_FLOOR` and `WRITE_CONCURRENCY`; a job waiting
 //! for a place is in hand, and the bus keeps its heartbeat), each finished
 //! on its own: there is no order among them, within a part or across parts
-//! (spec/design.md, 3, "No order"), and other writers may hold jobs of the
+//! and other writers may hold jobs of the
 //! same parts meanwhile. A job:
 //!
 //! 0. its id and its signature are checked (a kind 5 of another region's
 //!    too): one that is false is refused `invalid: …`, nothing is looked
-//!    for or written (the bus is no proof, spec/security.md 4.2);
+//!    for or written (the bus is no proof);
 //! 1. how long it is kept ([`keep`]): its `expiration` and the term of its
 //!    kind, the shorter; already expired: refused as the relay refuses it;
 //! 2. kind 5: first it waits until every job of its part queued before it
@@ -30,7 +31,7 @@
 //!    the put of the kind 5; any other: the put. The put is
 //!    `store.put_queued` with the delivery and the time of the queue: the
 //!    first delivery of a regular event is written without a look whether
-//!    it is there (spec/design.md, 1, "Who decides");
+//!    it is there;
 //! 3. `Stored`: published to the live subjects, then `done(Stored)`.
 //!    `Duplicate` (a store that looked: a delivery again, or a replaceable
 //!    version it has): published again only when the job came a second
@@ -45,7 +46,7 @@
 //!    refused `error: …`, loudly, so that one bad event does not hold a
 //!    place for ever.
 //!
-//! With more than one region (spec/cluster.md 2.5): a kind 5 of this region
+//! With more than one region: a kind 5 of this region
 //! also goes to the outbox of the region with the ids it deletes, beside
 //! the queue's gone marks and before the store removes them
 //! ([`Bus::tell_out`]). What the other regions told comes by
@@ -67,7 +68,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::watch;
 use tracing::warn;
 use vrelay_bus::{Bus, BusError, GoneNotice, Job, JobInfo, Outcome, RemoteJob};
-use vrelay_config::Config;
+use vrelay_config::{Config, Term};
 use vrelay_proto::{kind, Class, Event, EventId};
 use vrelay_store::{Doomed, Keep, LimitSettings, Limiter, Place, Put, Queued, Store, StoreError};
 
@@ -102,10 +103,9 @@ pub struct Settings {
     pub retry_max: Duration,
     /// Tries of one job while the store is up (`BUS_MAX_DELIVER`).
     pub max_attempts: u32,
-    /// `RETENTION_DAYS`: zero is for ever.
-    pub retention: Duration,
-    /// `RETENTION_KINDS`.
-    pub retention_kinds: Vec<u16>,
+    /// The term of keeping: `RETENTION_DAYS` of `RETENTION_KINDS`, with
+    /// the allowance of the kinds dated back.
+    pub term: Term,
     /// The longest a deletion waits for the jobs before it in its part:
     /// past it they are taken for stuck (a writer that dies on them again
     /// and again), and it goes on. Every delivery of such a job and its ack
@@ -127,8 +127,7 @@ impl Settings {
             retry_first: c.write.retry_first_ms,
             retry_max: c.write.retry_max_ms,
             max_attempts,
-            retention: c.retention.days,
-            retention_kinds: c.retention.kinds.clone(),
+            term: Term::of(c),
             settle_most: c.bus.ack_wait_ms.saturating_mul(max_attempts.saturating_add(1)),
             verify: true,
         }
@@ -136,22 +135,22 @@ impl Settings {
 }
 
 /// How long an event is kept: from its `expiration` and, for a kind of
-/// `RETENTION_KINDS`, the term counted from its `created_at` (as the old
-/// retention job deleted by `created_at`); the shorter. An event past its
-/// term is still stored, for a second, as strfry stored it before the job
-/// ran. `Err` with the words of the refusal when it is already expired.
+/// `RETENTION_KINDS`, its [`Term`], counted from its `created_at` (with the
+/// allowance of a kind dated back); the shorter. The relay refuses an event
+/// already past its term before the queue; one that passed it in the queue
+/// is still stored, for a second. `Err` with the words of the refusal when
+/// it is already expired.
 pub fn keep(e: &Event, now: u64, s: &Settings) -> Result<Keep, &'static str> {
-    keep_for(e, now, s.retention, &s.retention_kinds)
+    keep_for(e, now, &s.term)
 }
 
-/// [`keep`] by `RETENTION_DAYS` and `RETENTION_KINDS` alone.
-pub fn keep_for(e: &Event, now: u64, retention: Duration, kinds: &[u16]) -> Result<Keep, &'static str> {
+/// [`keep`] by the term alone.
+pub fn keep_for(e: &Event, now: u64, term: &Term) -> Result<Keep, &'static str> {
     if e.expired_at(now) {
         return Err(words::EXPIRED);
     }
     let by_expiration = e.expiration().map(|x| x - now);
-    let by_kind = (!retention.is_zero() && kinds.contains(&e.kind()))
-        .then(|| e.created_at().saturating_add(retention.as_secs()).saturating_sub(now).max(1));
+    let by_kind = term.end(e.kind(), e.created_at(), now).map(|end| end.saturating_sub(now).max(1));
     let secs = match (by_expiration, by_kind) {
         (Some(a), Some(b)) => Some(a.min(b)),
         (a, b) => a.or(b),
@@ -186,11 +185,11 @@ pub struct Snapshot {
     /// Of them, those that found more at the second look: a target that was
     /// in flight in another part.
     pub found_late: u64,
-    /// Kind 5s of another region handled here (spec/cluster.md 2.5).
+    /// Kind 5s of another region handled here.
     pub remote_deletions: u64,
     /// Ids another region deleted, told to this region's queue.
     pub remote_gone: u64,
-    /// Jobs whose id or signature was false, refused (spec/security.md 4.2).
+    /// Jobs whose id or signature was false, refused.
     pub forged: u64,
     /// The limit of the store now: puts allowed at once, its ceiling
     /// (`WRITE_CONCURRENCY`), those in flight, why it is where it is, its
@@ -635,7 +634,7 @@ impl Writer {
         self.handle(job, Some(place), doomed, stop).await;
     }
 
-    /// What the other regions tell (spec/cluster.md 2.5), each a task of its
+    /// What the other regions tell, each a task of its
     /// own, until a stop; then those in hand are finished or given back.
     async fn remote(self: Arc<Self>, mut rx: tokio::sync::mpsc::Receiver<RemoteJob>, stop: watch::Receiver<bool>) {
         let mut jobs = tokio::task::JoinSet::new();
@@ -793,7 +792,7 @@ pub async fn put_event(
     put_with(store, gone, Tell::Nobody, e, keep, queued, doomed).await
 }
 
-/// What a kind 5 tells the other regions (spec/cluster.md 2.5).
+/// What a kind 5 tells the other regions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Tell {
     Nobody,

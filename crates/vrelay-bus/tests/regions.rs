@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! Two regions (spec/cluster.md 2.2, 2.5, changes 5, 6, 8): in memory, and
+//! Two regions: in memory, and
 //! on two NATS servers of their own domains joined by a leaf link, with the
-//! accounts and permissions of `deploy/cluster/nats/` (the inbox lists of
-//! change 8: `_INBOX.vrelay.serve.>` for `serve`, `_INBOX.vrelay.write.>`
+//! accounts and permissions of a cluster (the inbox lists:
+//! `_INBOX.vrelay.serve.>` for `serve`, `_INBOX.vrelay.write.>`
 //! for `write`).
 //!
 //! The NATS part is behind `VRELAY_TEST_REGIONS=eu=<host:port>,us=<host:port>`
@@ -115,8 +116,7 @@ macro_rules! regions_or_skip {
 /// The tests share the names of the cluster: one at a time.
 static ONE_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-/// The settings of region `r` as deploy/cluster/compose.yaml and
-/// spec/cluster.md 2.2 give them, `peer` the other region (none: one
+/// The settings of region `r` as a cluster gives them, `peer` the other region (none: one
 /// region), as `user` in `mode`.
 fn settings(r: &str, peer: Option<&str>, addr: &str, user: &str, password: &str, mode: &str) -> Settings {
     let dir = std::env::temp_dir().join(format!("vrelay-regions-{}", std::process::id()));
@@ -260,7 +260,7 @@ async fn a_beat_taken_in_one_region_is_recalled_in_the_other() {
     let mut want = vec![*a.id(), *b.id()];
     want.sort();
     // A source made before its origin existed attaches within 20 s (NATS's
-    // retry of a source; spec/cluster.md 2.2).
+    // retry of a source).
     for (name, bus) in [("eu", &s_eu), ("us", &s_us)] {
         let end = tokio::time::Instant::now() + COME;
         loop {
@@ -383,7 +383,7 @@ async fn one_region_makes_the_streams_it_made_before_and_two_add_the_outbox_and_
     m_us.remove().await.unwrap();
 }
 
-// ---- the beat of a region (spec/cluster.md 2.6, change 7) ----
+// ---- the beat of a region ----
 
 /// `s` with a beat every 50 ms and a silence of 300 ms.
 fn quick(mut s: Settings) -> Settings {
@@ -719,7 +719,7 @@ async fn on_nats_a_restart_of_the_nats_of_a_region_is_a_break_that_holds_every_e
 /// `us` (`VRELAY_TEST_REGIONS_PAUSE`, the name of its container): `eu`
 /// hears no beat of `us` and opens its gap after the silence; unpaused, the
 /// beats of `us` (held in its client meanwhile) come back and close it. The
-/// users and permissions are those of deploy/cluster/nats (`serve`
+/// users and permissions are those of a cluster (`serve`
 /// publishes `vrelay.region.us` and hears `vrelay.region.*`).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn on_nats_a_cut_of_the_leaf_link_is_a_gap_of_the_other_region() {

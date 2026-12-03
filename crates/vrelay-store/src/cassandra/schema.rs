@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The keyspace and its tables (spec/design.md, 2), made idempotently.
+//! The keyspace and its tables, made idempotently.
 //!
 //! The keyspace: `NetworkTopologyStrategy` with the copies of every
-//! datacenter of `STORE_REPLICATION` (spec/cluster.md 1.1). A datacenter no
+//! datacenter of `STORE_REPLICATION`. A datacenter no
 //! node reports yet is left out of a new keyspace, as Cassandra refuses it,
 //! and named in a warning with the `ALTER` for later. A keyspace that is
 //! there is compared and never altered: a factor changed wants a rebuild,
@@ -12,7 +13,7 @@
 //! `ALTER KEYSPACE` and those steps; without a copy in this datacenter the
 //! start is refused.
 //!
-//! What changed from the table of design.md, and why:
+//! What changed from the first table of the design, and why:
 //!
 //! - `by_tag` and `by_author` have a `shard` in the partition key: a key
 //!   that grows past a number of rows in one bucket (a channel of a million
@@ -98,11 +99,10 @@ pub fn statements(cfg: &Config) -> Vec<String> {
 /// A day in minutes, the unit of the windows of time-window compaction.
 const A_DAY: u64 = 1440;
 /// The windows the term of keeping is cut into: "approximately 20-30
-/// windows" (the TWCS page of Cassandra 5.0; spec/tuning.md 3).
+/// windows" (the TWCS page of Cassandra 5.0).
 const TWCS_WINDOWS: u64 = 30;
 
-/// The options of one table that `migrate` keeps as the settings and
-/// spec/tuning.md say, on a new table and on one made before (an online
+/// The options of one table that `migrate` keeps as the settings say, on a new table and on one made before (an online
 /// `ALTER` of those that differ, each of them safe on a live cluster: it
 /// takes effect for new files, or merges neighbouring windows).
 #[derive(Debug, Clone, PartialEq)]
@@ -180,7 +180,7 @@ pub(crate) struct HaveTable {
 pub(crate) fn table_opts(cfg: &Config) -> Vec<TableOpts> {
     // A window of time-window compaction: a bucket of the indexes, or more,
     // so that the term of keeping (RETENTION_DAYS) is about 30 windows:
-    // three days at 90, one at 30 (spec/tuning.md 3).
+    // three days at 90, one at 30.
     let bucket = (cfg.store.mailbox_bucket_days.as_secs() / 60).max(1);
     let keep_days = cfg.retention.days.as_secs() / (A_DAY * 60);
     let window = bucket.max(keep_days.div_ceil(TWCS_WINDOWS) * A_DAY);
@@ -260,7 +260,7 @@ fn tables(cfg: &Config) -> Vec<String> {
         with("latest")
     ));
     out.push(format!("CREATE TABLE IF NOT EXISTS {ks}.meta (name text PRIMARY KEY, value int)"));
-    // The statistics endpoint (spec/stats.md 7, 8): a row of a day a node
+    // The statistics endpoint: a row of a day a node
     // and period, written whole again and again; a time a key, shared by
     // every relay of the cluster. Each write gives its TTL; the default
     // of the table is the setting's at the time of the migrate.
@@ -382,8 +382,8 @@ pub(crate) enum Verdict {
 
 /// The keyspace `ks` as it is (`have`) against the copies the settings
 /// want (`want`, `local` among them). Nothing is altered: a change of a
-/// factor wants a rebuild, a repair or a cleanup on the nodes
-/// (spec/cluster.md 1.8), which an operator runs.
+/// factor wants a rebuild, a repair or a cleanup on the nodes,
+/// which an operator runs.
 pub(crate) fn verdict(ks: &str, local: &str, want: &[(String, usize)], have: &Have) -> Verdict {
     let same = have.by_dc()
         && have.factors.len() == want.len()
@@ -418,7 +418,7 @@ pub(crate) fn verdict(ks: &str, local: &str, want: &[(String, usize)], have: &Ha
         }
     }
     for dc in have.factors.keys().filter(|dc| have.by_dc() && !want.iter().any(|(w, _)| w == *dc)) {
-        let _ = write!(text, "\n  {dc} loses its copies: its clients and its vrelay away first (spec/cluster.md 1.8, \"Remove a region\")");
+        let _ = write!(text, "\n  {dc} loses its copies: its clients and its vrelay away first");
     }
     if !have.by_dc() || have.copies(local).is_none_or(|n| n == 0) {
         return Verdict::Refused(format!("no copy of {ks} in {local} (VRELAY_STORE_LOCAL_DC): {text}"));
@@ -455,8 +455,7 @@ pub(crate) async fn check(session: &Session, cfg: &Config) -> Result<bool, Store
 }
 
 /// The datacenters of the setting a node reports, and those none does yet
-/// (Cassandra refuses a keyspace with a datacenter it does not know:
-/// spec/cluster.md 1.8, step 3).
+/// (Cassandra refuses a keyspace with a datacenter it does not know).
 fn split_known(want: &[(String, usize)], reported: &[String]) -> (Copies, Copies) {
     if reported.is_empty() {
         return (want.to_vec(), Vec::new());

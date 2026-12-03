@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! What the tests share: a small random source, events and filters of the
-//! shapes of spec/compat.md, and the plain matcher the index is checked
+//! shapes the apps ask, and the plain matcher the index is checked
 //! against.
 
 #![allow(dead_code)]

@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The reference and the example file, made from the table; the test
-//! `tests/docs.rs` keeps the copies on disk the same.
+//! `tests/docs.rs` keeps the copies on disk the same. They carry what a
+//! user sets: the name, the type, the default, the range, reload or
+//! restart and the description; where a default comes from stays in the
+//! table.
 
 use std::fmt::Write as _;
 
@@ -29,14 +33,6 @@ pub fn docs() -> Docs {
 
 fn cell(s: &str) -> String {
     s.replace('|', "\\|")
-}
-
-/// "Today: strfry maxEventSize." or "New, to be measured."
-fn origin(p: &Param) -> String {
-    match p.origin.strip_prefix("new") {
-        Some(rest) => format!("New{rest}."),
-        None => format!("Today: {}.", p.origin),
-    }
 }
 
 fn range(p: &Param) -> String {
@@ -74,14 +70,13 @@ fn reference() -> String {
             let default = if p.default.is_empty() { String::new() } else { format!("`{}`", p.default) };
             let _ = writeln!(
                 o,
-                "| `{}` | {} | {} | {} | {} | {} {} |",
+                "| `{}` | {} | {} | {} | {} | {} |",
                 p.given_as(),
                 cell(&(p.type_name)()),
                 cell(&default),
                 range(p),
                 if p.reload { "yes" } else { "no" },
                 cell(&p.doc_line()),
-                cell(&origin(p)),
             );
         }
         let _ = writeln!(o);
@@ -110,7 +105,7 @@ fn env_example() -> String {
             }
             let range = p.range.map(|b| format!(", {}..={}", b.lo, b.hi)).unwrap_or_default();
             let mode = if p.reload { "reload" } else { "restart" };
-            let _ = writeln!(o, "# {}{range}; {mode}. {}", (p.type_name)(), origin(p));
+            let _ = writeln!(o, "# {}{range}; {mode}.", (p.type_name)());
             let _ = writeln!(o, "#{}={}", p.given_as(), p.default);
         }
     }

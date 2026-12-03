@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! `vrelay import` and `vrelay export`: the events of strfry poured into the
 //! store before the switch, and the store's poured back for a rollback.
@@ -50,7 +51,7 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use tracing::info;
 use vrelay_bus::Bus;
-use vrelay_config::Config;
+use vrelay_config::{Config, Term};
 use vrelay_proto::{kind, Class, Defect, Event, EventLimits};
 use vrelay_store::{Keep, LimitSettings, Limiter, Put, Queued, Store, StoreError};
 use vrelay_writer::{keep_for, put_event};
@@ -87,10 +88,9 @@ pub struct ImportSettings {
     pub limits: EventLimits,
     /// `PRESENCE_KINDS`.
     pub memory_kinds: Vec<u16>,
-    /// `RETENTION_DAYS`: zero is for ever.
-    pub retention: Duration,
-    /// `RETENTION_KINDS`.
-    pub retention_kinds: Vec<u16>,
+    /// The term of keeping: `RETENTION_DAYS` of `RETENTION_KINDS`, with
+    /// the allowance of the kinds dated back.
+    pub term: Term,
     /// The writer's limit of the store.
     pub limit: LimitSettings,
     /// Events in hand at once (`WRITE_CONCURRENCY`).
@@ -118,8 +118,7 @@ impl ImportSettings {
                 max_ephemeral_age_secs: u64::MAX,
             },
             memory_kinds: c.presence.addressable_kinds(),
-            retention: c.retention.days,
-            retention_kinds: c.retention.kinds.clone(),
+            term: Term::of(c),
             limit: LimitSettings::writes(c),
             in_hand: c.write.concurrency.max(1),
             retry_first: c.write.retry_first_ms,
@@ -261,8 +260,7 @@ impl Importer {
                 Defect::Expired { .. } | Defect::TooNew { .. } | Defect::TooOld { .. } | Defect::EphemeralTooOld { .. } => reasons::EXPIRED,
             });
         }
-        let term = self.s.retention.as_secs();
-        if term > 0 && self.s.retention_kinds.contains(&e.kind()) && e.created_at().saturating_add(term) <= now {
+        if self.s.term.past(e.kind(), e.created_at(), now) {
             return Err(reasons::PAST_RETENTION);
         }
         if !self.s.trust {
@@ -273,7 +271,7 @@ impl Importer {
                 return Err(reasons::BAD_SIGNATURE);
             }
         }
-        keep_for(e, now, self.s.retention, &self.s.retention_kinds).map_err(|_| reasons::EXPIRED)
+        keep_for(e, now, &self.s.term).map_err(|_| reasons::EXPIRED)
     }
 
     /// One event: judged, then put.

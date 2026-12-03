@@ -12,5 +12,3 @@
 /deploy/.env
 /deploy/compose/.env
 
-# The settings of a server of the cluster (deploy/cluster/README.md).
-/deploy/cluster/cluster.env

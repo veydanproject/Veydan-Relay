@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The denials of service of a security review, each played against
 //! a relay in this process (the store and the bus in memory, wrapped to
@@ -593,7 +594,7 @@ async fn an_event_of_many_tags_is_published_and_indexed_a_bounded_number_of_time
 
 // ---- F5: COUNT, the heavy reads ----
 
-/// A COUNT of a client is refused (spec/compat.md 10: no client sends one);
+/// A COUNT of a client is refused (no client sends one);
 /// the syncs of many connections read their items `SUBS_HEAVY_READS` at
 /// once, and the usual questions are answered meanwhile.
 #[tokio::test(flavor = "multi_thread")]

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! Which table answers a filter (spec/design.md, 2), the same for both
+//! Which table answers a filter, the same for both
 //! stores so that they refuse and leave out the same things.
 
 use vrelay_proto::{kind, Class, EventId, Filter, PubKey};
@@ -11,16 +12,18 @@ use crate::StoreError;
 /// Kinds not found by their author: each is signed by a key used once and
 /// thrown away, so no question names it, and a row of `by_author` and a mark
 /// a new key of `author_buckets` would be two writes an event for an index
-/// nobody reads (spec/tuning.md 6): a gift wrap (NIP-59), an event of a
-/// group (Veydan-Space: crates/messenger/groups/src/wire.rs), the content of
-/// a channel (crates/communities/core/src/wire.rs `seal_content`). New writes only:
-/// the rows of such events written before stay until their TTL.
-pub const NOT_BY_AUTHOR: &[u16] = &[kind::GIFT_WRAP, kind::GROUP_EVENT, CHANNEL_CONTENT];
+/// nobody reads: a gift wrap (NIP-59), an event of a
+/// group and the journal of a group (Veydan-Space:
+/// crates/messenger/groups/src/wire.rs; the apps read both by `#h`), the
+/// content of a channel (crates/communities/core/src/wire.rs `seal_content`).
+/// New writes only: the rows of such events written before stay until their
+/// TTL (the journal's have none: they stay, read by nobody).
+pub const NOT_BY_AUTHOR: &[u16] = &[kind::GIFT_WRAP, kind::GROUP_EVENT, kind::GROUP_JOURNAL, CHANNEL_CONTENT];
 
 /// The content of a channel (communities, `KIND_CONTENT`).
 const CHANNEL_CONTENT: u16 = 1390;
 
-/// The order a leading tag is chosen in (design.md, 2): the tags a
+/// The order a leading tag is chosen in: the tags a
 /// question may name a key by, the only ones indexed
 /// (`vrelay_config::served`). A filter of other tags alone is not served.
 const TAG_ORDER: &[u8] = vrelay_config::served::TAG_NAMES;
@@ -152,5 +155,17 @@ mod tests {
         assert!(matches!(plan(r#"{"kinds":[1]}"#), Err(StoreError::Unsupported(_))));
         assert_eq!(plan(r##"{"kinds":[20009],"#h":["g"]}"##).unwrap(), Plan::Nothing);
         assert_eq!(plan(r##"{"#h":["g"],"limit":0}"##).unwrap(), Plan::Nothing);
+    }
+
+    /// The kinds signed by a key used once get no row by their author.
+    #[test]
+    fn kinds_of_one_time_keys_are_not_indexed_by_author() {
+        for k in [kind::GIFT_WRAP, kind::GROUP_EVENT, kind::GROUP_JOURNAL, CHANNEL_CONTENT] {
+            assert!(!by_author(k), "{k}");
+        }
+        for k in [1, kind::DELETION, kind::CHANNEL_JOURNAL] {
+            assert!(by_author(k), "{k}");
+        }
+        assert!(!by_author(kind::PROFILE), "replaceable: in latest");
     }
 }

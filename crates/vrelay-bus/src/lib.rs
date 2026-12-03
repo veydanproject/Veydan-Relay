@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The queue of the writes and the live subjects (spec/design.md, 1 and 3).
+//! The queue of the writes and the live subjects.
 //! The bus of the program is NATS (`nats`: JetStream for the queue, plain
 //! subjects for the rest); a bus in memory (`memory`, behind the feature of
 //! that name) is for the tests of the other crates and is never a mode of
@@ -14,14 +15,13 @@
 //!   submitter is told [`Submit::Duplicate`].
 //! - An id the writer told [`Bus::gone`] (a regular event its author
 //!   deleted) is not queued again: `submit` tells [`Submit::Deleted`], within
-//!   the window too, until the term given ends. The queue keeps these ids
-//!   (spec/design.md, 1, "Who decides"): the writer puts the first delivery
+//!   the window too, until the term given ends. The queue keeps these ids:
+//!   the writer puts the first delivery
 //!   of a regular event without asking the store whether it is there.
 //! - The jobs of one part come at most `window` at a time, to every writer
 //!   of the part together: one more is given when one is done. Each job is
 //!   given to one writer while that writer holds it, and is done on its
-//!   own. There is no order among the jobs in hand (spec/design.md, 3,
-//!   "No order"); [`Bus::settled`] tells a writer that every job of a part
+//!   own. There is no order among the jobs in hand; [`Bus::settled`] tells a writer that every job of a part
 //!   queued before one is done (a deletion waits for it).
 //!   [`Bus::settled_everywhere`] tells it the same of every part (a deletion
 //!   whose target may be routed to another).
@@ -149,7 +149,7 @@ pub struct JobInfo {
     pub remote: bool,
 }
 
-/// What another region told this one (spec/cluster.md 2.5), taken by the
+/// What another region told this one, taken by the
 /// writers from the inbox of the region ([`Bus::remote_jobs`]).
 pub enum RemoteJob {
     /// A kind 5 that region took: handled here as one of this region's,
@@ -181,11 +181,10 @@ pub struct Job {
 
 /// What a relay missed of the live bus, counted from the start of the
 /// process. When a number grows, `serve` catches its open subscriptions up
-/// from the store since [`Gaps::from_ms`] (spec/design.md, 3, "After a
-/// gap"). Only the loss of the connection that hears the live subjects is
+/// from the store since [`Gaps::from_ms`]. Only the loss of the connection that hears the live subjects is
 /// a gap: the queue and the answers of the writers go by another. With
 /// more than one region, [`Gaps::regions`] tells the gaps of each other
-/// region: its live events did not reach this one (spec/cluster.md 2.6).
+/// region: its live events did not reach this one.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Gaps {
     /// The connection to the bus came back: what was published meanwhile is
@@ -225,7 +224,7 @@ pub struct Gaps {
     pub quiet: u64,
 }
 
-/// The gaps of one other region (spec/cluster.md 2.6): no beat of it heard
+/// The gaps of one other region: no beat of it heard
 /// for `REGION_SILENCE_MS` opens one, its first beat after closes it.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RegionGap {
@@ -268,8 +267,8 @@ pub struct RegionGap {
 /// more than a reader of [`Bus::gaps`] misses while it is busy.
 pub const RECENT_BREAKS: usize = 32;
 
-/// A break of the live stream of another region that no silence showed
-/// (spec/cluster.md 2.6): what it sent from `from_ms` to `to_ms` (unix ms)
+/// A break of the live stream of another region that no silence showed:
+/// what it sent from `from_ms` to `to_ms` (unix ms)
 /// may not have reached this relay.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Break {
@@ -411,8 +410,8 @@ pub trait Bus: Send + Sync + 'static {
     /// second call takes the place of the first.
     async fn live(&self) -> Result<mpsc::Receiver<Arc<Event>>, BusError>;
 
-    /// `serve`, more than one region: the beat of this region
-    /// (spec/cluster.md 2.6), with the age of the oldest event of this relay
+    /// `serve`, more than one region: the beat of this region,
+    /// with the age of the oldest event of this relay
     /// still waiting for its writer, and who beats (the sender, the session
     /// of its connection, the number of the beat). A bus of one region
     /// sends nothing.
@@ -444,7 +443,7 @@ pub trait Bus: Send + Sync + 'static {
     /// the time it came to this region.
     async fn settled_everywhere(&self, info: &JobInfo) -> Result<bool, BusError>;
 
-    /// `write`: tells the other regions (spec/cluster.md 2.5) a kind 5 this
+    /// `write`: tells the other regions a kind 5 this
     /// region took (`deletion`; `None` for one of another region, which is
     /// not sent on) and the regular events it deletes here, each with the
     /// rest of its life (`None`: for ever). Telling it twice is harmless.

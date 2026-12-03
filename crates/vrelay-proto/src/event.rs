@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! An event (NIP-01), read once from its JSON text and kept with that text.
 //!
@@ -164,7 +165,7 @@ impl fmt::Display for EventError {
 impl std::error::Error for EventError {}
 
 /// The limits of an event an operator sets (spec/config.md); filled by the
-/// caller. The old stack's numbers are in spec/compat.md, section 6.
+/// caller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventLimits {
     /// Bytes of the event's JSON text.

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The gate (spec/compat.md, section 1): the key of a connection, from the
+//! The gate: the key of a connection, from the
 //! query (`?key=`, `gate.key_param`) or the header (`X-API-Key`,
 //! `gate.key_header`), as nginx's 10-keys.conf compared them:
 //!

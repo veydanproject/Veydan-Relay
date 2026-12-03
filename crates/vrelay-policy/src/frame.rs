@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! One text frame of a client, as the old stack read it: vguard first, and
-//! strfry behind it for what vguard passed on (spec/compat.md 2; the recorded
+//! strfry behind it for what vguard passed on (the recorded
 //! answers of the old stack).
 //!
 //! vguard read REQ, COUNT, NEG-OPEN and AUTH itself (and EVENT on a server

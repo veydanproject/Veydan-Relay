@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -437,4 +438,29 @@ fn the_net_shares_hold_the_address_shares() {
     let p = problems(with(least(&d), &[("VRELAY_SUBS_MAX_KEYS_PER_ADDR", "500000")]));
     assert!(p.contains("VRELAY_SUBS_MAX_KEYS_PER_NET is below VRELAY_SUBS_MAX_KEYS_PER_ADDR"), "{p}");
     assert!(Config::load_from(with(least(&d), &[("VRELAY_SUBS_ANSWER_ADDR_BYTES", "134217728")])).is_ok(), "equal is enough");
+}
+
+/// The term counts from `created_at`, and for a backdated kind from that
+/// plus its allowance: seven days are seven days of real time for a gift
+/// wrap its author dated two days back. A clock ahead stretches nothing.
+#[test]
+fn the_term_of_a_backdated_kind_counts_its_allowance() {
+    const DAY: u64 = 86_400;
+    let d = dir("term");
+    let c = Config::load_from(with(least(&d), &[("VRELAY_RETENTION_DAYS", "7")])).unwrap();
+    let term = Term::of(&c);
+    assert_eq!((term.kinds.as_slice(), term.backdated_kinds.as_slice()), (&[1059, 9][..], &[1059][..]));
+    let now = 1_800_000_000;
+    assert_eq!(term.end(1059, now - 2 * DAY, now), Some(now + 7 * DAY), "dated two days back: seven days from now");
+    assert_eq!(term.end(1059, now, now), Some(now + 9 * DAY), "not dated back: the allowance on top");
+    assert_eq!(term.end(9, now - 2 * DAY, now), Some(now + 5 * DAY), "a kind not dated back: from created_at");
+    assert_eq!(term.end(1059, now + 30 * DAY, now), Some(now + 9 * DAY), "a clock ahead counts as now");
+    assert_eq!(term.end(9, now + 30 * DAY, now), Some(now + 7 * DAY));
+    assert_eq!(term.end(1, now - 400 * DAY, now), None, "a kind outside the term");
+    assert!(term.past(9, now - 7 * DAY, now) && !term.past(9, now - 7 * DAY + 1, now));
+    assert!(term.past(1059, now - 9 * DAY, now) && !term.past(1059, now - 9 * DAY + 1, now));
+    assert!(!term.past(1, 0, now));
+    let forever = Term { keep: Duration::ZERO, ..term };
+    assert_eq!(forever.end(1059, 0, now), None);
+    assert!(!forever.past(9, 0, now));
 }

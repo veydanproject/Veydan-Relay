@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! A client that asks a large stored answer and never reads it: the frames
 //! queued for it are bounded by their bytes (`NET_CLIENT_QUEUE_ANSWER_BYTES`),

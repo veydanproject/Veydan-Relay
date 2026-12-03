@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The live side of the bus on NATS: one connection of its own that holds
-//! every live subscription of a relay (spec/design.md, 3).
+//! every live subscription of a relay.
 //!
 //! The client of NATS gives each subscription a channel of its own, about
 //! 5 KB, and a relay listens on hundreds of thousands of keys. Here a key

@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! Two regions, one Cassandra cluster with a datacenter each
-//! (spec/cluster.md 1, changes 1 to 4 of section 3), against a real cluster:
+//! Two regions, one Cassandra cluster with a datacenter each,
+//! against a real cluster:
 //!
 //! ```text
 //! VRELAY_TEST_REGIONS=eu=172.29.77.11:9042,us=172.29.77.12:9042 \
@@ -237,7 +238,7 @@ async fn cases(eu_node: &str, us_node: &str, eu_box: &str, us_box: &str, ks: &st
             .map_err(|e| e.to_string())?;
         res.into_rows_result().map_err(|e| e.to_string())?.rows_num()
     };
-    assert_eq!(rows, 2, "both versions' rows are there after the repair: the case of spec/cluster.md 1.5");
+    assert_eq!(rows, 2, "both versions' rows are there after the repair");
     let by_d = filter(&format!(r##"{{"kinds":[30078],"#d":["{d}"]}}"##));
     let by_ids = filter(&format!(r#"{{"ids":["{}","{}"]}}"#, v_old.id().to_hex(), v_new.id().to_hex()));
     for (name, s) in [("eu", &eu), ("us", &us)] {

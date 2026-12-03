@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! First numbers of the bus on NATS: submits a second with JetStream's
 //! word, and live events of a relay listening to many keys. Not a test:
@@ -159,8 +160,7 @@ fn cpu_of(pid: &str) -> f64 {
     (f.get(11).copied().unwrap_or(0.0) + f.get(12).copied().unwrap_or(0.0)) / 100.0
 }
 
-/// What presence shared by every relay costs NATS (spec/design.md 1,
-/// "Presence shared"), against the plain live publish every beat costs
+/// What presence shared by every relay costs NATS, against the plain live publish every beat costs
 /// anyway, and the other ways weighed: every relay hearing every beat.
 /// `NATS_PID` is the pid of nats-server as this machine sees it.
 ///

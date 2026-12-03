@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! One connection as the policy sees it: who it is, the challenges it was
 //! given, the key it signed in with, its open subscriptions and syncs, the
@@ -11,7 +12,7 @@
 use std::collections::{HashSet, VecDeque};
 use std::time::Instant;
 
-use vrelay_config::{AccessMode, Config};
+use vrelay_config::{AccessMode, Config, Term};
 use vrelay_proto::{EventLimits, FilterLimits, ListLimits, MsgLimits, PubKey, SubId};
 
 use crate::words::Frame;
@@ -55,6 +56,10 @@ pub struct Settings {
     /// (`LIMITS_MAX_EVENT_BYTES` + `LIMITS_FRAME_OVERHEAD_BYTES`); what
     /// [`crate::judge`] is given.
     pub msg: MsgLimits,
+    /// The term of keeping (`RETENTION_DAYS` of `RETENTION_KINDS`, with the
+    /// allowance of `SUBS_GAP_BACKDATED_*`): an event already past it is
+    /// refused, not stored for a second.
+    pub term: Term,
 }
 
 impl Settings {
@@ -92,6 +97,7 @@ impl Settings {
                 },
                 max_event_frame_bytes: c.limits.max_event_bytes.saturating_add(c.limits.frame_overhead_bytes),
             },
+            term: Term::of(c),
         }
     }
 
@@ -108,7 +114,7 @@ impl Settings {
     }
 }
 
-/// What the connection came with (spec/compat.md 1).
+/// What the connection came with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Role {
     /// The app key, or none on a channel server.
@@ -227,7 +233,7 @@ impl Session {
     }
 
     /// The connection is open: with `challenge_at_open` a client gets its
-    /// challenge at once (spec/compat.md 3), made of 16 random bytes of the
+    /// challenge at once, made of 16 random bytes of the
     /// caller's. A peer gets none, and nor does a client otherwise: its
     /// first question that needs the sign-in asks for one
     /// ([`crate::Action::Hold`] with `challenge`).

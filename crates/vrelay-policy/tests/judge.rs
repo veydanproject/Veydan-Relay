@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The frames of the cases of the differential run against the stack it
 //! replaces through `judge`, against the recorded answers of the old stack,
@@ -107,7 +108,7 @@ fn the_recorded_way_a_challenge_on_the_first_question() {
     assert_eq!(c.one(&dm), json!(["CLOSED", "dm", AUTH_REQUIRED]));
     assert_eq!(c.one(&json!(["REQ", "dm2", {"kinds": [1059], "#p": [alice]}]).to_string()), json!(["CLOSED", "dm2", AUTH_REQUIRED]));
     assert_eq!(c.one(&json!(["NEG-OPEN", "n", {"kinds": [1059], "#p": [alice]}, "61"]).to_string()), json!(["NEG-ERR", "n", AUTH_REQUIRED]));
-    assert_eq!(c.one(&json!(["COUNT", "c", {"kinds": [1059], "#p": [alice]}]).to_string()), json!(["CLOSED", "c", "restricted: COUNT is answered for peers only"]), "spec/compat.md 10: a COUNT is a peer's");
+    assert_eq!(c.one(&json!(["COUNT", "c", {"kinds": [1059], "#p": [alice]}]).to_string()), json!(["CLOSED", "c", "restricted: COUNT is answered for peers only"]), "a COUNT is a peer's");
 }
 
 /// nip42.question-answered-after-auth, nip42.second-key-same-connection,
@@ -292,6 +293,13 @@ fn the_words_of_an_event() {
     assert!(matches!(event(&mut c, &signed(&keys, 1, &[&[&"t".repeat(1025), "x"]], "", NOW)), Action::Take(_)), "a long name is no indexed tag");
     assert_eq!(refused(&mut c, &signed(&keys, 1, &[], "", NOW + 1000)), "invalid: created_at too late");
     assert_eq!(refused(&mut c, &signed(&keys, 1, &[], "", NOW - 94_610_000)), "invalid: created_at too early");
+    // The term of keeping (90 days by default; a gift wrap two more, as its
+    // author dates it back): past it a kind kept for a term is refused, a
+    // kind kept for ever is taken at any age.
+    assert_eq!(refused(&mut c, &signed(&keys, 9, &[&["h", "g"]], "", NOW - 91 * 86_400)), "invalid: older than this relay keeps");
+    assert_eq!(refused(&mut c, &signed(&keys, 1059, &[&["p", &"0".repeat(64)]], "", NOW - 93 * 86_400)), "invalid: older than this relay keeps");
+    assert!(matches!(event(&mut c, &signed(&keys, 1059, &[&["p", &"0".repeat(64)]], "", NOW - 91 * 86_400)), Action::Take(_)));
+    assert!(matches!(event(&mut c, &signed(&keys, 1009, &[&["h", "g"]], "", NOW - 400 * 86_400)), Action::Take(_)));
     assert_eq!(refused(&mut c, &signed(&keys, 20009, &[], "", NOW - 120)), "invalid: ephemeral event expired");
     assert_eq!(refused(&mut c, &signed(&keys, 1, &[&["expiration", "1000"]], "", NOW)), "invalid: event expired");
     assert_eq!(refused(&mut c, &signed(&keys, 1, &[&["expiration", "soon"]], "", NOW)), "invalid: non-digit character");

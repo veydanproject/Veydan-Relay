@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The statistics endpoint (spec/stats.md) of `serve` and `write` on the
+//! The statistics endpoint of `serve` and `write` on the
 //! store and the bus in memory (and on Cassandra when
 //! `VRELAY_TEST_CASSANDRA` names a node), asked over HTTP with the very
 //! requests the agent of the server sends (the request line, `Host`,

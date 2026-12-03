@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The keys an event travels under (spec/design.md, sections 1 and 3).
+//! The keys an event travels under.
 //!
 //! A live event is published under each of its [`LiveKey`]s; a relay
 //! listens on the keys its open subscriptions need. Any event a filter

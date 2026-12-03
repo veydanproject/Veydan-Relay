@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! vrelay-policy: what vguard decided in front of strfry, as a library the
-//! connection task calls (spec/design.md 4; spec/compat.md is the
-//! contract). There is no proxy and no upstream relay: what vguard passed
+//! connection task calls. There is no proxy and no upstream relay: what vguard passed
 //! on is a [`Run`] or a [`Action::Take`], what it answered itself is a
 //! [`Reply`], and what strfry answered is in [`words`] too.
 //!

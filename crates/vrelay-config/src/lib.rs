@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! `vrelay-config`: every setting of vrelay, the one place of them.
 //!
@@ -269,6 +270,54 @@ impl Presence {
         k.sort_unstable();
         k.dedup();
         k
+    }
+}
+
+/// The term of keeping of the kinds of `RETENTION_KINDS`: when the store
+/// lets an event go, and so when the relay takes one no more. The authors
+/// of a kind of `SUBS_GAP_BACKDATED_KINDS` date it back (NIP-59: up to
+/// `SUBS_GAP_BACKDATED_SECS`), so its term counts from that much after its
+/// `created_at`: `RETENTION_DAYS` are that many days of real time for a
+/// gift wrap too, not two fewer.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Term {
+    /// `RETENTION_DAYS`; zero keeps for ever.
+    pub keep: std::time::Duration,
+    /// `RETENTION_KINDS`.
+    pub kinds: Vec<u16>,
+    /// `SUBS_GAP_BACKDATED_KINDS`.
+    pub backdated_kinds: Vec<u16>,
+    /// `SUBS_GAP_BACKDATED_SECS`.
+    pub backdated: std::time::Duration,
+}
+
+impl Term {
+    pub fn of(c: &Config) -> Term {
+        Term {
+            keep: c.retention.days,
+            kinds: c.retention.kinds.clone(),
+            backdated_kinds: c.subs.gap_backdated_kinds.clone(),
+            backdated: c.subs.gap_backdated_secs,
+        }
+    }
+
+    /// The unix second the term of an event of `kind` made at `created_at`
+    /// ends, seen at `now`; `None` for a kind kept for ever. A `created_at`
+    /// ahead of `now` counts as `now`, so a clock ahead of the relay's never
+    /// stretches the term past `now` + `RETENTION_DAYS` (+ the allowance of
+    /// a backdated kind).
+    pub fn end(&self, kind: u16, created_at: u64, now: u64) -> Option<u64> {
+        if self.keep.is_zero() || !self.kinds.contains(&kind) {
+            return None;
+        }
+        let back = if self.backdated_kinds.contains(&kind) { self.backdated.as_secs() } else { 0 };
+        Some(created_at.min(now).saturating_add(back).saturating_add(self.keep.as_secs()))
+    }
+
+    /// Whether the term of such an event has ended at `now`: the store would
+    /// keep it no time at all.
+    pub fn past(&self, kind: u16, created_at: u64, now: u64) -> bool {
+        self.end(kind, created_at, now).is_some_and(|end| end <= now)
     }
 }
 

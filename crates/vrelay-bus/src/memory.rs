@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! A bus in memory, for the tests of the other crates: the promises of the
 //! NATS bus (see the crate's documentation) in a few lines, one process.
@@ -346,7 +347,7 @@ impl MemoryBus {
         }
     }
 
-    /// The leaf link of two regions (spec/cluster.md 2.4, 2.6): a live event
+    /// The leaf link of two regions: a live event
     /// published on one reaches the relay of the other where it listens to
     /// one of its keys, and the beats of each ([`Bus::beat`]) reach the
     /// other, while the link is not [`Link::cut`]. The names are the

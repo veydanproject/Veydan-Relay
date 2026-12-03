@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The time from an EVENT taken to its writer's stored answer, over the
-//! last `STATS_STORED_WINDOW_SECS` (spec/stats.md 12, `stored_p50_ms`,
+//! last `STATS_STORED_WINDOW_SECS` (`stored_p50_ms`,
 //! `stored_p95_ms`): a ring of one slot a second, each a histogram of
 //! eight buckets an octave of milliseconds (a bucket is about 9 % wide),
 //! so a percentile is told within that.

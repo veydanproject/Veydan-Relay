@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! A filter of a question (NIP-01), read as strictly as vguard and strfry
 //! read it together, and matched against an event.
@@ -28,7 +29,7 @@ pub struct FilterLimits {
     pub max_tag_names: usize,
 }
 
-/// The longest lists of one filter of a client (spec/compat.md 5); filled
+/// The longest lists of one filter of a client; filled
 /// by the caller. A filter over one is refused whole (`invalid:`), never
 /// cut: a cut filter would answer another question. Neither strfry nor
 /// vguard had them; the frame alone bounded a list.

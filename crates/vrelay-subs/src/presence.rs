@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! The presence memory (spec/design.md, section 1, step 2; spec/compat.md,
-//! section 6): the last event of each address (key, kind, `d`) of the
+//! The presence memory: the last event of each address (key, kind, `d`) of the
 //! addressable kinds of `PRESENCE_KINDS` (30315), held by every relay in
 //! place of the store, so a late subscriber gets it as if it were stored.
 //!

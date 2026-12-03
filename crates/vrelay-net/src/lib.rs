@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! vrelay-net: the sockets of `vrelay serve` (spec/design.md, section 4;
-//! spec/compat.md, section 1 is the contract).
+//! vrelay-net: the sockets of `vrelay serve`.
 //!
 //! It stands where nginx's relay site and the socket half of vguard stood:
 //! TLS (or plain TCP behind a proxy), the PROXY protocol and the real-IP

@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The words of the answers, one place, each with where it comes from.
 //!
 //! The clients already installed read the prefixes (`auth-required:`,
 //! `restricted:`, `blocked:`, `invalid:`, `rate-limited:`, `error:`) and
-//! some of the texts themselves (spec/compat.md, sections 2 and 3): a word
+//! some of the texts themselves: a word
 //! here is the word the old stack said, vguard's where vguard answered,
 //! strfry 1.1.3's (tag 1.1.3, commit 16c00df0) where strfry did. A strfry
 //! text is cited as `strfry <file>:<line>`; its NOTICE and the CLOSED of a
@@ -31,8 +32,13 @@ pub const GROUPS_BY_H: &str = "events of groups (kind 9, 20009, or no kinds) are
 /// policy.rs:166
 pub const NEEDS_A_FILTER: &str = "a question needs a filter";
 
-// ---- vrelay: what the contract keeps for peers (spec/compat.md 5, 10) ----
+// ---- vrelay: what the contract keeps for peers ----
 
+/// An event of a kind of `RETENTION_KINDS` whose term ended before it came
+/// (an outbox that held it through days offline): the store would keep it
+/// a second and its sender take the OK for a delivery. The apps installed
+/// take `invalid:` for final.
+pub const PAST_TERM: &str = "invalid: older than this relay keeps";
 /// A filter of a client that names no key: with `restricted: ` before it.
 pub const KINDS_ALONE: &str = "a filter of kinds alone (no ids, authors, #p, #h, #d, #e, #c or #s) is for peers";
 /// A COUNT of a client: with `restricted: ` before it.
@@ -150,7 +156,7 @@ pub const NEG_PROTOCOL: &str = "PROTOCOL-ERROR";
 /// put the limit as a fourth element of the NEG-ERR; it is left out.
 pub const NEG_TOO_MANY: &str = "blocked: too many query results";
 
-// ---- new in vrelay (spec/compat.md 2, spec/design.md 1 and 2) ----
+// ---- new in vrelay ----
 
 /// No `stored` from a writer within `BUS_STORED_TIMEOUT_MS`: the app
 /// sends again, and the write is the same write.
@@ -379,7 +385,7 @@ mod tests {
 
     #[test]
     fn the_prefixes_the_app_reads() {
-        // spec/compat.md 2: the app gives up after these.
+        // The app gives up after these.
         for final_word in [BLOCKED_KEY, BLOCKED_GROUP] {
             assert!(final_word.starts_with("blocked: "));
         }

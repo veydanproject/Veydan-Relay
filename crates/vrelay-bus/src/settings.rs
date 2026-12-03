@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! What a bus needs of the settings, read once from [`vrelay_config::Config`].
 //!
@@ -76,7 +77,7 @@ pub struct Settings {
     /// The token of the live subjects this program publishes under
     /// ([`crate::subject`]): `e` stored events, the writer's; `x` the events
     /// that are only live, `serve`'s. Set by [`Settings::of_mode`]; NATS
-    /// lets each user publish its own alone (spec/security.md 4.2).
+    /// lets each user publish its own alone.
     pub live_origin: &'static str,
     /// The live side on a connection of its own (`crate::live`); false: a
     /// subscription of the client of NATS a key, as the bus did before (for
@@ -104,9 +105,9 @@ pub struct Settings {
     /// and its mode ([`Settings::of_mode`]); the client's `_INBOX` when
     /// empty.
     pub inbox: String,
-    /// More than one region (`REGION_*`, spec/cluster.md 2.5); `None`: one,
+    /// More than one region (`REGION_*`); `None`: one,
     /// as before, and nothing of it is made or asked. Every mode has it; the
-    /// beat of a region and its gap (spec/cluster.md 2.6) take this region's
+    /// beat of a region and its gap take this region's
     /// name and the peers' from here.
     pub regions: Option<Regions>,
 }
@@ -132,7 +133,7 @@ impl Remote {
 }
 
 /// The deletions of a network of more than one region: this region's
-/// outbox, the others' sourced into its inbox (spec/cluster.md 2.5).
+/// outbox, the others' sourced into its inbox.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Regions {
     /// `REGION_NAME`.
@@ -152,8 +153,7 @@ pub struct Regions {
     pub max_age: Duration,
     /// `REGION_STREAM_MAX_BYTES`, each of the outbox and the inbox.
     pub max_bytes: u64,
-    /// `REGION_BEAT_PREFIX`: the beat of region `r` on `<prefix>.<r>`
-    /// (spec/cluster.md 2.6).
+    /// `REGION_BEAT_PREFIX`: the beat of region `r` on `<prefix>.<r>`.
     pub beat_prefix: String,
     /// `REGION_BEAT_MS`.
     pub beat: Duration,
@@ -326,8 +326,8 @@ impl Settings {
 
     /// These settings for the program in `mode` (`serve`, `write`, …): its
     /// replies come to `<BUS_INBOX_PREFIX>.<mode>`, which the permissions of
-    /// its user of NATS allow and those of the other modes do not
-    /// (spec/security.md 4.2), and it publishes the live subjects of its
+    /// its user of NATS allow and those of the other modes do not,
+    /// and it publishes the live subjects of its
     /// mode alone ([`Settings::live_origin`]).
     pub fn of_mode(mut self, mode: &str) -> Settings {
         // `serve` publishes what is only live; every other mode what is stored.

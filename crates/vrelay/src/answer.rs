@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The stored answer of a REQ, page by page, and everything else that
 //! sends stored events to a subscription: what is asked again after a
@@ -186,7 +187,7 @@ impl<'a> Answer<'a> {
     /// Room for `n` more bytes: before the turn only when it is there now
     /// (a page read ahead), else after the turn, waited for in the queue of
     /// its address for as long as its connection is open. A full share is
-    /// no failure of the store (spec/compat.md 2): the REQ stays pending and
+    /// no failure of the store: the REQ stays pending and
     /// goes on when room comes, as the readers before it give it back, and
     /// nobody reconnects to ask everything again (nostr-sdk comes back in
     /// 10 ± 3 s and asks all its REQs, which is more load, not less). One
@@ -804,7 +805,7 @@ impl Relay {
     }
 
     /// The second look of a REQ that made this relay listen to a key it did
-    /// not hear before (spec/cluster.md 2.6, "As built"): this relay's
+    /// not hear before: this relay's
     /// interest reaches the NATS of another region half a round trip after
     /// it reaches its own, and an event that region took in that time is
     /// not heard live here; nor was it in the stored answer when the copy

@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! What is written (vguard's session.rs and access.rs, then strfry's
-//! checks of an event, spec/compat.md 2 and 6).
+//! checks of an event).
 //!
 //! In the order the old stack judged: vguard first (a denied key, a closed
 //! group, the access mode), then strfry (the limits, the clock, the id, the
@@ -116,6 +117,9 @@ pub fn write_with(session: &mut Session, settings: &Settings, lists: &Lists, e: 
         return WriteVerdict::Refuse(Frame::ok(e.id(), false, words::SLOW_DOWN));
     }
     match check_event(e, &settings.event, now) {
+        // Past its term the store would keep it a second: a refusal the
+        // sender can tell, not an OK it takes for a delivery.
+        Ok(()) if settings.term.past(e.kind(), e.created_at(), now) => WriteVerdict::Refuse(Frame::ok(e.id(), false, words::PAST_TERM)),
         Ok(()) => WriteVerdict::Take,
         Err(why) => WriteVerdict::Refuse(Frame::ok(e.id(), false, format!("invalid: {why}"))),
     }
@@ -179,6 +183,30 @@ mod tests {
         let (mut session, _) = client(&s);
         assert_eq!(write(&mut session, &s, &Lists::none(), &bad_sig, NOW, t()), WriteVerdict::Refuse(Frame::ok(bad_sig.id(), false, "invalid: bad signature")));
         assert_eq!(write(&mut session, &s, &Lists::none(), &good, NOW, t()), WriteVerdict::Take);
+    }
+
+    /// An event of a kind kept for a term that ended before it came is
+    /// refused with a word the apps take for final; the allowance of a kind
+    /// dated back counts; a kind outside the term is taken at any age.
+    #[test]
+    fn an_event_past_its_term_is_refused() {
+        const DAY: u64 = 86_400;
+        let s = settings();
+        let s = Settings { term: vrelay_config::Term { keep: std::time::Duration::from_secs(7 * DAY), ..s.term.clone() }, ..s };
+        let keys = Keys::generate();
+        let (mut session, _) = client(&s);
+        let mut put = |kind: u16, tags: &[&[&str]], at: u64| write(&mut session, &s, &Lists::none(), &event(&keys, kind, tags, "", at), NOW, t());
+        let past = |v: &WriteVerdict| ok_false(v, "invalid: older than this relay keeps");
+        assert!(past(&put(9, &[&["h", "g"]], NOW - 7 * DAY)));
+        assert_eq!(put(9, &[&["h", "g"]], NOW - 7 * DAY + 60), WriteVerdict::Take);
+        assert_eq!(put(1059, &[&["p", &"0".repeat(64)]], NOW - 8 * DAY), WriteVerdict::Take, "dated back: two days more");
+        assert!(past(&put(1059, &[&["p", &"0".repeat(64)]], NOW - 9 * DAY)));
+        for kind in [0, 1009, 1390, 30078] {
+            assert_eq!(put(kind, &[&["h", "g"], &["d", "x"]], NOW - 400 * DAY), WriteVerdict::Take, "kind {kind}: kept for ever");
+        }
+        let forever = Settings { term: vrelay_config::Term { keep: std::time::Duration::ZERO, ..s.term.clone() }, ..s.clone() };
+        let (mut session, _) = client(&forever);
+        assert_eq!(write(&mut session, &forever, &Lists::none(), &event(&keys, 9, &[&["h", "g"]], "", NOW - 400 * DAY), NOW, t()), WriteVerdict::Take);
     }
 
     /// session.rs:946-990, proxy.rs:647-686.

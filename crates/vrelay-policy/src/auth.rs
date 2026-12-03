@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! NIP-42: which key a connection signed in with (vguard's auth.rs and
-//! session.rs, spec/compat.md 3).
+//! session.rs).
 //!
 //! The AUTH is a kind 22242 signed by its key, over a challenge this
 //! connection was given and has not signed in with, naming this relay

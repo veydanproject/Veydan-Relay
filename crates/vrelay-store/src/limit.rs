@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
-//! How many calls the store is given at once, by what it does
-//! (spec/design.md, 5, "The limit of the store"): the writer's puts and the
+//! How many calls the store is given at once, by what it does: the writer's puts and the
 //! relay's stored reads each have one.
 //!
 //! An additive-increase, multiplicative-decrease limit between a floor and

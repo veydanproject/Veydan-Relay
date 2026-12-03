@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! A store in memory for the tests of the other crates: the semantics of
 //! the Cassandra store (the contract suite runs against both), in the
@@ -56,7 +57,7 @@ type DayKey = (String, u64, u64);
 /// Its sketch, when it was written (unix ms), when it goes.
 type DayValue = (Vec<u8>, i64, Instant);
 
-/// The statistics kept (spec/stats.md 7, 8), with when each goes.
+/// The statistics kept, with when each goes.
 #[derive(Default)]
 struct StatsState {
     days: HashMap<DayKey, DayValue>,

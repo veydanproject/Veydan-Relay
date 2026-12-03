@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Veydan Project
-// SPDX-License-Identifier: LicenseRef-PolyForm-Perimeter-1.0.1
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms of the licence (its section 7): NOTICE.md
 
 //! The types of the table: how a value reads from its text, how it is
 //! shown again, and the number its range is checked on.
@@ -574,7 +575,7 @@ impl Type for NodeName {
     }
 }
 
-/// The longest name of a node (stats.md 1).
+/// The longest name of a node.
 pub const MAX_NODE_NAME: usize = 64;
 
 /// Whether `name` is a name of a node: `[a-z0-9.-]{1,64}`.
