@@ -1059,8 +1059,9 @@ async fn the_live_keys_of_an_address_are_its_share() {
 }
 
 /// The app at connect, beside the attackers of the tests above: its
-/// largest shapes (3 900 contacts thrice, a server's groups) on one
-/// connection within the new defaults, answered whole.
+/// largest shapes (3 900 contacts thrice, three kinds of keys crossed with
+/// them, a server's groups) on one connection within the new defaults,
+/// answered whole.
 #[tokio::test(flavor = "multi_thread")]
 async fn the_app_at_connect_passes_the_new_defaults() {
     let _serial = SERIAL.lock().await;
@@ -1073,8 +1074,9 @@ async fn the_app_at_connect_passes_the_new_defaults() {
     let contacts = keys_hex(3900);
     let groups: Vec<String> = (0..3900).map(|i| format!("{:064x}", 1_000_000 + i)).collect();
     let shapes = [
-        json!({"kinds":[0],"authors": contacts}),
+        json!({"kinds":[0, 10050, 10390],"authors": contacts}),
         json!({"kinds":[10002, 10050],"authors": contacts}),
+        json!({"kinds":[10390],"authors":[contacts[0]]}),
         json!({"kinds":[30315],"authors": contacts,"#d":["veydan"]}),
         json!({"kinds":[9, 20009],"#h": groups}),
         json!({"kinds":[1059],"#p":[me.public_key().to_hex()]}),

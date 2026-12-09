@@ -357,7 +357,7 @@ table! {
         /// to where its lists are crossed (the presence of the network is
         /// looked up by author × kind × `d`); more: `invalid: at most …
         /// combinations …`.
-        max_filter_product: Count = "10000", [1 ..= 1_000_000_000], reload, "new: the lists of one filter multiply; the app's largest is every group of a server × 3 kinds (#h with 9, 20009 and 1009)";
+        max_filter_product: Count = "12000", [1 ..= 1_000_000_000], reload, "new: the lists of one filter multiply; the app's largest is every group of a server × 3 kinds (#h with 9, 20009 and 1009), up to LIMITS_MAX_FILTER_TAG_VALUES × 3; its profiles, inbox relays and post-quantum keys go by filters of one kind each (the keys 500 authors a filter), and LIMITS_MAX_FILTER_AUTHORS × 3 passes as well, for a client that asks the three in one";
         /// The most events a COUNT counts.
         max_count_limit: Count = "1000000", [1 ..= 1_000_000_000], reload, "strfry maxFilterLimitCount";
         /// The longest subscription id (NIP-01: 64).
@@ -485,7 +485,7 @@ table! {
         /// `https://relay.example.org`. Needed unless open.
         public_url: Opt<BaseUrl> = "", [], restart, "vguard access.public_url";
         /// What a guest of a channel may write; empty: nothing (a read-only server).
-        guest_kinds: List<EventKind> = "0,10002,10050,1059,1390,21390", [], reload, "vguard DEFAULT_GUEST_KINDS";
+        guest_kinds: List<EventKind> = "0,10002,10050,10390,1059,1390,21390", [], reload, "vguard DEFAULT_GUEST_KINDS";
         /// The events a guest of a channel may write a minute, per connection.
         guest_events_per_min: PerMin = "30", [1 ..= 1_000_000], reload, "vguard access.guest_events_per_minute";
         /// Joins by invite a minute from one address.

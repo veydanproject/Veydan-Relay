@@ -155,15 +155,19 @@ fn the_questions_the_clients_send_read_with_the_defaults() {
     let in_a_frame = 3850;
     let authors = d.lists.max_authors.min(in_a_frame);
     let groups = d.lists.max_tag_values.min(in_a_frame);
-    let profiles = json!({"kinds": [0, 10050], "authors": hexes(authors)});
+    let profiles = json!({"kinds": [0, 10050, 10390], "authors": hexes(authors)});
     assert!(serde_json::to_string(&json!(["REQ", "sub", profiles])).unwrap().len() <= 262_144);
+    assert!(d.lists.max_product >= d.lists.max_authors * 3, "the largest list of authors crossed with three kinds");
     let shapes = [
         // The app: its mailbox, live and from the start.
         json!({"kinds": [1059, 21059], "#p": [ME], "since": 1}),
-        // Profiles (and apart the inbox relays) of every contact, in one
-        // filter, not cut (the messenger's meta.rs): as many as
-        // the limit, two kinds crossed with them.
+        // Profiles, the inbox relays and the post-quantum keys of every
+        // contact, in one filter, not cut (the messenger's meta.rs): as
+        // many as the limit, three kinds crossed with them.
         json!({"kinds": [0, 10050], "authors": hexes(authors)}),
+        json!({"kinds": [0, 10050, 10390], "authors": hexes(authors)}),
+        // The post-quantum key of one person, on demand.
+        json!({"kinds": [10390], "authors": [ME]}),
         // Presence of every contact (the messenger's presence.rs).
         json!({"kinds": [30315], "authors": hexes(authors), "#d": ["veydan"]}),
         // Relations: 16 pages (the messenger's relations.rs).

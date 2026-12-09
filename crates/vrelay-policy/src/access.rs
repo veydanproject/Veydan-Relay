@@ -28,9 +28,10 @@ use crate::read::Refusal;
 use crate::session::{Session, Settings};
 use crate::words;
 
-/// The kinds a guest may write only as itself: the profile and the relay
-/// lists (access.rs:118-120).
-const OWN_KINDS: [u16; 3] = [kind::PROFILE, kind::RELAY_LIST, kind::DM_RELAYS];
+/// The kinds a guest may write only as itself: the profile, the relay
+/// lists (access.rs:118-120) and the post-quantum key, kept beside the
+/// inbox relays (the refusal keeps the words of vguard).
+const OWN_KINDS: [u16; 4] = [kind::PROFILE, kind::RELAY_LIST, kind::DM_RELAYS, kind::PQ_KEY];
 
 /// A key as a person writes it (npub, or 64 hex in any case), as the files
 /// carry it: 64 lowercase hex. None when it is no key on the curve
@@ -259,6 +260,9 @@ mod tests {
         assert_eq!(check(&guest, ev(0, &keys("03"), &[])), Ok(()));
         assert_eq!(check(&Who::Guest(g.to_ascii_uppercase()), ev(10002, &keys("03"), &[])), Ok(()));
         assert_eq!(check(&guest, ev(10050, &keys("04"), &[])), Err(Refused::Restricted(words::OWN_LISTS)));
+        // The post-quantum key, as the inbox relays.
+        assert_eq!(check(&guest, ev(10390, &keys("03"), &[])), Ok(()));
+        assert_eq!(check(&guest, ev(10390, &keys("04"), &[])), Err(Refused::Restricted(words::OWN_LISTS)));
         // Wraps to the authors, every one of them.
         assert_eq!(check(&guest, ev(1059, &keys("04"), &[&a])), Ok(()));
         assert_eq!(check(&guest, ev(1059, &keys("04"), &[&m, &a])), Ok(()));

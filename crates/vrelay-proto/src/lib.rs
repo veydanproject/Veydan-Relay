@@ -68,6 +68,9 @@ pub mod kind {
     pub const RELAY_LIST: u16 = 10002;
     /// An inbox relay list (NIP-17).
     pub const DM_RELAYS: u16 = 10050;
+    /// The post-quantum key of an account (replaceable): its ML-KEM key,
+    /// published, written and read as the inbox relay list is.
+    pub const PQ_KEY: u16 = 10390;
     /// The ephemeral twin of a group event: a «typing» under its `h`.
     pub const GROUP_TYPING: u16 = 20009;
     /// The ephemeral wrap of a «typing» to a person, given by its `p`.

@@ -661,7 +661,7 @@ async fn design_shapes(s: &dyn Store, t: T) -> R {
     }
     for (i, m) in members.iter().enumerate() {
         let i = i as u64;
-        for (k, d) in [(0u16, None), (10050, None), (3, None), (30078, Some(t.v(&format!("rel{i}"))))] {
+        for (k, d) in [(0u16, None), (10050, None), (10390, None), (3, None), (30078, Some(t.v(&format!("rel{i}"))))] {
             let id = next();
             let mut b = e(&t.id(id), m, t.now - 5000 + i, k);
             if let Some(d) = &d {
@@ -694,6 +694,8 @@ async fn design_shapes(s: &dyn Store, t: T) -> R {
         format!(r##"{{"kinds":[1390,1391,1392,1393],"#h":["{ch}"],"#e":["{post}"]}}"##),
         format!(r#"{{"kinds":[0],"authors":[{}]}}"#, authors(&members)),
         format!(r#"{{"kinds":[10050],"authors":[{}]}}"#, authors(&members[..7])),
+        format!(r#"{{"kinds":[0,10050,10390],"authors":[{}]}}"#, authors(&members)),
+        format!(r#"{{"kinds":[10390],"authors":["{}"]}}"#, members[2]),
         format!(r#"{{"kinds":[3],"authors":["{}"]}}"#, members[3]),
         format!(r##"{{"kinds":[30078],"authors":["{}"],"#d":["{}","{}"]}}"##, members[4], t.v("rel4"), t.v("nothing")),
         format!(r##"{{"kinds":[30078],"#d":["{code}"]}}"##),

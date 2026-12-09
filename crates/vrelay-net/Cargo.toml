@@ -23,7 +23,9 @@ vrelay-proto = { path = "../vrelay-proto" }
 bytes.workspace = true
 tokio.workspace = true
 tokio-rustls.workspace = true
-rustls.workspace = true
+# aws-lc-rs for one thing only: the hybrid post-quantum key exchange
+# X25519MLKEM768 (src/tls.rs); the suites and signatures stay ring's.
+rustls = { workspace = true, features = ["aws-lc-rs"] }
 httparse.workspace = true
 # SHA-1 of the handshake (RFC 6455), SHA-256 of the keys compared.
 ring.workspace = true

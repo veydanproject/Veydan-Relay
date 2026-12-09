@@ -3,6 +3,7 @@
 // Additional terms of the licence (its section 7): NOTICE.md
 
 //! TLS of the client sockets (`tls.mode = files`): rustls with ring, the
+//! hybrid post-quantum key exchange `X25519MLKEM768` first, the
 //! certificate chain and the key from two PEM files.
 //!
 //! The pair is held behind a lock the resolver reads at every handshake, so
@@ -20,7 +21,7 @@ use std::task::{Context, Poll};
 use std::time::SystemTime;
 
 use bytes::{Buf, Bytes};
-use rustls::crypto::CryptoProvider;
+use rustls::crypto::{aws_lc_rs, ring, CryptoProvider, SupportedKxGroup};
 use rustls::CipherSuite;
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
@@ -101,8 +102,21 @@ pub fn aes_in_hardware() -> bool {
 
 /// The suites of ring, ChaCha20-Poly1305 first when the CPU has no AES (the
 /// order otherwise kept); with AES, ring's own order.
+///
+/// The key exchange: the hybrid post-quantum `X25519MLKEM768` (aws-lc-rs's,
+/// the one place ML-KEM exists in rustls), then ring's X25519, P-256 and
+/// P-384, as `veydan_node::pin::provider` of the nodes and the clients of
+/// the apps have them. A server picks the first group of the client's list
+/// it has, whatever `ignore_client_order` says (that flag orders the
+/// suites only): a client that offers the hybrid first (the apps, a
+/// browser of today) gets it, one of ring alone X25519 as before, both in
+/// one round trip. TLS 1.2 has no hybrid; its clients get X25519.
 fn provider(aes: bool) -> CryptoProvider {
-    let mut p = rustls::crypto::ring::default_provider();
+    let hybrid: &'static dyn SupportedKxGroup = aws_lc_rs::kx_group::X25519MLKEM768;
+    let mut p = CryptoProvider {
+        kx_groups: vec![hybrid, ring::kx_group::X25519, ring::kx_group::SECP256R1, ring::kx_group::SECP384R1],
+        ..ring::default_provider()
+    };
     if !aes {
         const CHACHA: [CipherSuite; 3] = [
             CipherSuite::TLS13_CHACHA20_POLY1305_SHA256,
@@ -112,6 +126,17 @@ fn provider(aes: bool) -> CryptoProvider {
         p.cipher_suites.sort_by_key(|s| !CHACHA.contains(&s.suite()));
     }
     p
+}
+
+/// Installs [`provider`] for this CPU as the default of the process, unless
+/// one is installed already. rustls has two providers in this program (ring,
+/// and aws-lc-rs for the hybrid), so a library that asks rustls for the
+/// default (the client of NATS over TLS) would find none and stop: it is
+/// installed first thing in `main`.
+pub fn install_default() {
+    if CryptoProvider::get_default().is_none() {
+        let _ = provider(aes_in_hardware()).install_default();
+    }
 }
 
 impl Tls {
@@ -220,6 +245,20 @@ mod tests {
     /// A handshake as `negotiated` says, then `bytes` from the client to the
     /// server; the suite.
     async fn pair(aes: bool, tls12: bool, bytes: usize) -> CipherSuite {
+        handshake(aes, tls12, bytes, ring::default_provider()).await.suite
+    }
+
+    /// What both ends of a handshake agreed on.
+    struct Agreed {
+        suite: CipherSuite,
+        group: rustls::NamedGroup,
+        retried: bool,
+    }
+
+    /// A handshake of a client of `client` (its suites and groups in their
+    /// order) with a server built for a CPU with or without AES, then
+    /// `bytes` from the client to the server.
+    async fn handshake(aes: bool, tls12: bool, bytes: usize, client: CryptoProvider) -> Agreed {
         let ck = rcgen::generate_simple_self_signed(vec!["relay.test".to_string()]).unwrap();
         let d = std::env::temp_dir().join(format!("vrelay-tls-{}-{aes}-{tls12}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
@@ -239,7 +278,7 @@ mod tests {
         let mut roots = rustls::RootCertStore::empty();
         roots.add(ck.cert.der().clone()).unwrap();
         let versions: &[&rustls::SupportedProtocolVersion] = if tls12 { &[&rustls::version::TLS12] } else { rustls::DEFAULT_VERSIONS };
-        let client = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+        let client = rustls::ClientConfig::builder_with_provider(Arc::new(client))
             .with_protocol_versions(versions)
             .unwrap()
             .with_root_certificates(roots)
@@ -269,10 +308,33 @@ mod tests {
             };
             tokio::join!(send, recv);
         }
-        let theirs = s.get_ref().1.negotiated_cipher_suite().unwrap().suite();
-        assert_eq!(cl.get_ref().1.negotiated_cipher_suite().unwrap().suite(), theirs);
+        let (server, client) = (s.get_ref().1, cl.get_ref().1);
+        let theirs = server.negotiated_cipher_suite().unwrap().suite();
+        assert_eq!(client.negotiated_cipher_suite().unwrap().suite(), theirs);
+        let group = server.negotiated_key_exchange_group().unwrap().name();
+        assert_eq!(client.negotiated_key_exchange_group().unwrap().name(), group);
+        let retried = server.handshake_kind() == Some(rustls::HandshakeKind::FullWithHelloRetryRequest);
         let _ = std::fs::remove_dir_all(&d);
-        theirs
+        Agreed { suite: theirs, group, retried }
+    }
+
+    #[tokio::test]
+    async fn a_client_that_offers_the_hybrid_first_gets_it_and_one_of_ring_alone_gets_x25519() {
+        use rustls::NamedGroup;
+        // Whatever the order of the suites (the server's own without AES).
+        for aes in [true, false] {
+            // As the apps and a browser of today: the hybrid first.
+            let pq = handshake(aes, false, 0, provider(true)).await;
+            assert_eq!((pq.group, pq.retried), (NamedGroup::X25519MLKEM768, false), "aes {aes}");
+            // A client of ring alone: X25519, in one round trip.
+            let old = handshake(aes, false, 0, ring::default_provider()).await;
+            assert_eq!((old.group, old.retried), (NamedGroup::X25519, false), "aes {aes}");
+            // TLS 1.2 has no hybrid.
+            let tls12 = handshake(aes, true, 0, provider(true)).await;
+            assert_eq!(tls12.group, NamedGroup::X25519, "aes {aes}");
+        }
+        // The suite is still chosen as before: ChaCha20 without AES.
+        assert_eq!(handshake(false, false, 0, provider(true)).await.suite, CipherSuite::TLS13_CHACHA20_POLY1305_SHA256);
     }
 
     #[tokio::test]
@@ -302,5 +364,27 @@ mod tests {
         assert_eq!(with.cipher_suites.len(), without.cipher_suites.len());
         assert_eq!(without.cipher_suites[0].suite(), CipherSuite::TLS13_CHACHA20_POLY1305_SHA256);
         let _ = aes_in_hardware();
+    }
+
+    #[test]
+    fn a_library_that_asks_rustls_for_the_default_finds_the_hybrid_one() {
+        // Two providers are compiled in: without the default installed,
+        // `ClientConfig::builder()` (the client of NATS over TLS) panics.
+        install_default();
+        let default = CryptoProvider::get_default().expect("installed");
+        assert_eq!(default.kx_groups[0].name(), rustls::NamedGroup::X25519MLKEM768);
+        let _ = rustls::ClientConfig::builder().with_root_certificates(rustls::RootCertStore::empty()).with_no_client_auth();
+    }
+
+    #[test]
+    fn the_groups_are_the_hybrid_then_rings_own() {
+        use rustls::NamedGroup;
+        let ring = ring::default_provider();
+        for p in [provider(true), provider(false)] {
+            let groups: Vec<NamedGroup> = p.kx_groups.iter().map(|g| g.name()).collect();
+            assert_eq!(groups, [NamedGroup::X25519MLKEM768, NamedGroup::X25519, NamedGroup::secp256r1, NamedGroup::secp384r1]);
+            assert_eq!(groups[1..], ring.kx_groups.iter().map(|g| g.name()).collect::<Vec<_>>());
+            assert_eq!(p.signature_verification_algorithms.supported_schemes(), ring.signature_verification_algorithms.supported_schemes());
+        }
     }
 }

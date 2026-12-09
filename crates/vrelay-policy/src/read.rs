@@ -495,6 +495,10 @@ mod tests {
             (json!({"kinds": [1], "#e": [OTHER]}), None, "ok"),
             (json!({"kinds": [0], "limit": 0}), None, "restricted"),
             (json!({"kinds": [10050], "authors": [OTHER]}), None, "ok"),
+            // The post-quantum key of another account, as its inbox relays.
+            (json!({"kinds": [10390], "authors": [OTHER]}), None, "ok"),
+            (json!({"kinds": [0, 10050, 10390], "authors": [ME, OTHER]}), None, "ok"),
+            (json!({"kinds": [10390]}), None, "restricted"),
             (json!({"kinds": [30315], "authors": [OTHER], "#d": ["veydan"]}), None, "ok"),
             (json!({"kinds": [30078], "#d": ["x"], "limit": 0}), None, "ok"),
             // Full ids name their events.
@@ -806,6 +810,7 @@ mod tests {
         let g = guest.public_key().to_hex();
         let (mut session, _) = client(&s);
         assert!(passed(&read(&mut session, &s, &lists, req("p", &[json!({"kinds": [0, 1], "authors": [OTHER]})]))));
+        assert!(passed(&read(&mut session, &s, &lists, req("k", &[json!({"kinds": [0, 10050, 10390], "authors": [OTHER]})]))), "the keys of another account");
         assert!(matches!(read(&mut session, &s, &lists, req("dm", &[json!({"kinds": [1059], "#p": [g]})])), Verdict::Hold { .. }));
         sign_in(&mut session, &s, &guest, &lists);
         assert!(passed(&read(&mut session, &s, &lists, req("dm", &[json!({"kinds": [1059], "#p": [g]})]))), "its own wraps");

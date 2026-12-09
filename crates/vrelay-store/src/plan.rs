@@ -153,6 +153,12 @@ mod tests {
         let reply = format!(r##"{{"kinds":[1],"authors":["{k}"],"#e":["{k}"]}}"##);
         assert!(matches!(plan(&reply).unwrap(), Plan::Tag { name: b'e', .. }));
         assert!(matches!(plan(r#"{"kinds":[1]}"#), Err(StoreError::Unsupported(_))));
+        // The profiles, the inbox relays and the post-quantum keys of the
+        // contacts, and one key on demand: `latest` alone.
+        for kinds in ["0,10050,10390", "10390"] {
+            let keys = format!(r##"{{"kinds":[{kinds}],"authors":["{k}","{}"]}}"##, "b".repeat(64));
+            assert!(matches!(plan(&keys).unwrap(), Plan::Authors { classes: Classes { regular: false, replaced: true }, .. }), "{kinds}");
+        }
         assert_eq!(plan(r##"{"kinds":[20009],"#h":["g"]}"##).unwrap(), Plan::Nothing);
         assert_eq!(plan(r##"{"#h":["g"],"limit":0}"##).unwrap(), Plan::Nothing);
     }
@@ -167,5 +173,6 @@ mod tests {
             assert!(by_author(k), "{k}");
         }
         assert!(!by_author(kind::PROFILE), "replaceable: in latest");
+        assert!(!by_author(kind::PQ_KEY), "replaceable: in latest");
     }
 }

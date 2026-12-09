@@ -67,7 +67,7 @@ x-relay-env: &relay-env
   VRELAY_LOG_LEVEL: ${RELAY_LOG_LEVEL:-info}
 
 x-relay: &relay
-  image: ${RELAY_IMAGE:-rookbeam/vrelay}:${RELAY_TAG:-0.1.1}
+  image: ${RELAY_IMAGE:-rookbeam/vrelay}:${RELAY_TAG:-0.1.2}
   <<: [*hardened, *logging]
   profiles: ["relay"]
   # The control sockets (VRELAY_ADMIN_CONTROL_DIR).

@@ -390,7 +390,7 @@ mod tests {
         assert_eq!(s.relay_hosts, ["relay.example.org", "r.example.net"]);
         assert_eq!((s.max_subs, s.max_filters, s.max_challenges, s.auth_wait), (200, 200, 4, true));
         assert_eq!(s.clock_skew_secs, 3 * 24 * 3600);
-        assert_eq!(s.guest_kinds, [0, 10002, 10050, 1059, 1390, 21390]);
+        assert_eq!(s.guest_kinds, [0, 10002, 10050, 10390, 1059, 1390, 21390]);
         assert_eq!(s.guest_events_per_min, 30);
         assert_eq!(s.event.max_bytes, 131_072);
         assert!(s.is_open());

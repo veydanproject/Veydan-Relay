@@ -48,6 +48,7 @@ pub use outbound::{Outbound, SendError};
 pub use plain::{bind_plain, serve_plain, PlainLimits, BUSY, FORBIDDEN, UNAUTHORIZED, UNSUPPORTED_MEDIA_TYPE};
 pub use server::{Handle, Options, Server};
 pub use stats::{Snapshot, Stats};
+pub use tls::install_default as install_crypto_provider;
 pub use tokio::time::Instant;
 
 /// The paths answered before the gate, by [`Http`] with

@@ -156,6 +156,9 @@ fn logging(c: &Config) -> LevelHandle {
 }
 
 fn main() -> ExitCode {
+    // Before any TLS: the provider every rustls of the process takes
+    // unless told otherwise (vrelay-net's own TLS names it itself).
+    vrelay_net::install_crypto_provider();
     let cli = Cli::parse();
     // Each mode checks the settings it reads, and no other.
     let mode = match &cli.cmd {

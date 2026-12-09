@@ -94,7 +94,7 @@ What one event, one subscription and one connection may be.
 | `VRELAY_LIMITS_MAX_FILTER_AUTHORS` | number | `4000` | 1–1000000 | yes | The longest `authors` of one filter. |
 | `VRELAY_LIMITS_MAX_FILTER_KINDS` | number | `64` | 1–65536 | yes | The longest `kinds` of one filter. |
 | `VRELAY_LIMITS_MAX_FILTER_TAG_VALUES` | number | `4000` | 1–1000000 | yes | The most values of one tag (`#p`, `#h`, `#d`, …) of one filter. |
-| `VRELAY_LIMITS_MAX_FILTER_PRODUCT` | number | `10000` | 1–1000000000 | yes | The lengths of all the lists of one filter multiplied (ids, authors, kinds and the values of each tag): what a filter can expand to where its lists are crossed (the presence of the network is looked up by author × kind × `d`); more: `invalid: at most … combinations …`. |
+| `VRELAY_LIMITS_MAX_FILTER_PRODUCT` | number | `12000` | 1–1000000000 | yes | The lengths of all the lists of one filter multiplied (ids, authors, kinds and the values of each tag): what a filter can expand to where its lists are crossed (the presence of the network is looked up by author × kind × `d`); more: `invalid: at most … combinations …`. |
 | `VRELAY_LIMITS_MAX_COUNT_LIMIT` | number | `1000000` | 1–1000000000 | yes | The most events a COUNT counts. |
 | `VRELAY_LIMITS_MAX_SUB_ID_BYTES` | bytes | `64` | 1–1024 | yes | The longest subscription id (NIP-01: 64). |
 | `VRELAY_LIMITS_MAX_SYNC_EVENTS` | number | `1000000` | 1–1000000000 | yes | The most events of one negentropy sync (NIP-77). |
@@ -155,7 +155,7 @@ Who may use the relay: the access modes of vguard (open, team, channel), its mem
 | `VRELAY_ACCESS_INVITES_FILE` | absolute path, or empty |  |  | no | The invites, JSON. Needed unless open. |
 | `VRELAY_ACCESS_SECRET_FILE` | file of a secret (as written) |  |  | no | At least 32 bytes of random: the HMAC key of the invite codes, its bytes as written so that codes made by vguard stay good. Needed unless open. |
 | `VRELAY_ACCESS_PUBLIC_URL` | https URL, or empty |  |  | no | The address NIP-98 requests are signed for, without a trailing slash: `https://relay.example.org`. Needed unless open. |
-| `VRELAY_ACCESS_GUEST_KINDS` | event kind, comma separated | `0,10002,10050,1059,1390,21390` |  | yes | What a guest of a channel may write; empty: nothing (a read-only server). |
+| `VRELAY_ACCESS_GUEST_KINDS` | event kind, comma separated | `0,10002,10050,10390,1059,1390,21390` |  | yes | What a guest of a channel may write; empty: nothing (a read-only server). |
 | `VRELAY_ACCESS_GUEST_EVENTS_PER_MIN` | number per minute | `30` | 1–1000000 | yes | The events a guest of a channel may write a minute, per connection. |
 | `VRELAY_ACCESS_JOINS_PER_MIN` | number per minute | `10` | 1–1000000 | no | Joins by invite a minute from one address. |
 | `VRELAY_ACCESS_API_AUTH_PER_MIN` | number per minute | `60` | 1–1000000 | no | Signed requests of the access API a minute, per address and per key. |

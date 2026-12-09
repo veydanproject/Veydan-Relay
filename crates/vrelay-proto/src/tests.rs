@@ -257,6 +257,7 @@ fn the_class_of_a_kind() {
         (9999, Class::Regular),
         (10000, Class::Replaceable),
         (10050, Class::Replaceable),
+        (10390, Class::Replaceable),
         (19999, Class::Replaceable),
         (20000, Class::Ephemeral),
         (21059, Class::Ephemeral),
@@ -338,6 +339,8 @@ fn the_filters_the_apps_send_are_read() {
         json!({"kinds": [0], "authors": [ME], "limit": 1}),
         json!({"kinds": [3], "authors": [ME], "limit": 1}),
         json!({"kinds": [10050], "authors": [ME]}),
+        json!({"kinds": [10390], "authors": [OTHER]}),
+        json!({"kinds": [0, 10050, 10390], "authors": [ME, OTHER]}),
         json!({"kinds": [30078], "authors": [ME], "#d": ds}),
         json!({"kinds": [9, 20009], "#h": [ME, "g2"], "since": 100}),
         json!({"kinds": [9], "#h": [ME], "until": 500, "limit": 200}),
@@ -411,6 +414,7 @@ fn what_the_policy_and_the_store_ask_of_a_filter() {
     assert!(!f(json!({"kinds": [0], "limit": 0})).has_key(), "kinds alone: a peer's");
     assert!(f(json!({"#d": ["x"]})).has_key() && f(json!({"authors": [ME]})).has_key());
     assert!(f(json!({"kinds": [0, 10050]})).only_kinds(|k| Class::of(k).is_replaced()));
+    assert!(f(json!({"kinds": [0, 10050, 10390]})).only_kinds(|k| Class::of(k).is_replaced()));
     assert!(!f(json!({})).only_kinds(|_| true));
     let g = f(json!({"#h": ["a", "b"], "#p": [ME], "#d": ["x"]}));
     assert_eq!(g.tag_names().collect::<Vec<_>>(), b"dhp");
@@ -525,7 +529,7 @@ fn matching_agrees_with_a_plain_reference_on_random_events() {
     let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
     let hexes: Vec<String> = (0..4).map(|i| format!("{i:x}").repeat(64)).collect();
     let words = ["", "a", "b", "veydan", "feed"];
-    let kinds = [0u16, 1, 3, 9, 1059, 1390, 10050, 20009, 21059, 30078, 30315, 30390];
+    let kinds = [0u16, 1, 3, 9, 1059, 1390, 10050, 10390, 20009, 21059, 30078, 30315, 30390];
     let names = ["p", "e", "h", "d", "c", "t", "subject"];
     let mut checked = 0;
     let mut matched = 0;

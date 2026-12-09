@@ -3,6 +3,35 @@
 Versions of VRelay are its own and do not follow the app. Tags are
 `v<version>`.
 
+## 0.1.2
+
+TLS in `VRELAY_TLS_MODE=files` agrees on the hybrid post-quantum key
+exchange `X25519MLKEM768` with a client that offers it first (the apps, a
+browser of today); a client without it gets X25519 as before, in one round
+trip. The order of the cipher suites by the AES of the CPU is kept. Behind
+nginx (`tls.mode` other than `files`) nothing changes.
+
+The program installs its crypto provider (ring, the hybrid first) as the
+default of the process at the start, for the libraries that ask for one
+(the client of NATS over TLS). The binary builds `aws-lc-sys` (a C library)
+from now on, for the hybrid only.
+
+The post-quantum key of an account (kind 10390, replaceable) is kept and
+read as its inbox relay list (10050): a guest of a `channel` server may
+write its own and no other's (`ACCESS_GUEST_KINDS` is
+`0,10002,10050,10390,1059,1390,21390` by default; a server that sets the
+list keeps its own), and anybody who may read another's 10050 reads its
+10390. `LIMITS_MAX_FILTER_PRODUCT` is 12000 by default (was 10000): a
+list of 4 000 authors or tag values (`LIMITS_MAX_FILTER_AUTHORS`,
+`LIMITS_MAX_FILTER_TAG_VALUES`) by three kinds passes. The app asks the
+keys by filters of their own (`kinds [10390]`, 500 authors each), so its
+largest filter stays the messages of every group of a server (`#h` by
+three kinds); a client that asks the profiles, inbox relays and keys of
+4 000 people in one filter is served as well.
+
+Built on nostr 0.45.10 (was 0.45.7, withdrawn by its authors), the version
+every part of Veydan is on. Nothing the relay does changed.
+
 ## 0.1.1
 
 The documents of the relay say how to run it, and no more: the README is

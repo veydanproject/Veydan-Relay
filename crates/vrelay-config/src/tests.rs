@@ -99,7 +99,7 @@ fn the_defaults_are_todays_stack() {
     assert_eq!(c.auth.clock_skew_secs, Duration::from_secs(3 * 24 * 3600));
     assert_eq!(c.auth.wait_ms, Duration::from_millis(5000));
     assert_eq!(c.auth.max_held_bytes, 1 << 20);
-    assert_eq!(c.access.guest_kinds, [0, 10002, 10050, 1059, 1390, 21390]);
+    assert_eq!(c.access.guest_kinds, [0, 10002, 10050, 10390, 1059, 1390, 21390]);
     assert_eq!(c.access.api_body_bytes, 16 * 1024);
     assert_eq!(c.presence.kinds, [30315, 21059, 20009, 21390]);
     assert_eq!(c.retention.days, Duration::from_secs(90 * 24 * 3600));

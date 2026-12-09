@@ -4,14 +4,14 @@ VRelay is built from the open-source crates below. This file goes with every
 copy of the relay, next to its binary. It lists every crate of
 `Cargo.lock` with its licence.
 
-- **Rust crates:** 299
+- **Rust crates:** 306
 
 ## License summary
 
 | License | Count |
 |---|---:|
-| MIT OR Apache-2.0 | 177 |
-| MIT | 41 |
+| MIT OR Apache-2.0 | 180 |
+| MIT | 42 |
 | Apache-2.0 OR MIT | 25 |
 | Unicode-3.0 | 18 |
 | CC0-1.0 | 11 |
@@ -25,6 +25,9 @@ copy of the relay, next to its binary. It lists every crate of
 | ISC | 2 |
 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | 2 |
 | Apache-2.0 AND ISC | 1 |
+| CC0-1.0 OR MIT-0 OR Apache-2.0 | 1 |
+| ISC AND (Apache-2.0 OR ISC) | 1 |
+| ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | 1 |
 | MIT OR Apache-2.0 OR BSD-1-Clause | 1 |
 | Zlib | 1 |
 | Zlib OR Apache-2.0 OR MIT | 1 |
@@ -51,6 +54,8 @@ copy of the relay, next to its binary. It lists every crate of
 | async-nats | 0.53.0 | Apache-2.0 |
 | async-trait | 0.1.92 | MIT OR Apache-2.0 |
 | autocfg | 1.5.1 | Apache-2.0 OR MIT |
+| aws-lc-rs | 1.18.1 | ISC AND (Apache-2.0 OR ISC) |
+| aws-lc-sys | 0.45.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) |
 | base64 | 0.22.1 | MIT OR Apache-2.0 |
 | base64 | 0.23.1 | MIT OR Apache-2.0 |
 | base64ct | 1.8.3 | Apache-2.0 OR MIT |
@@ -82,6 +87,7 @@ copy of the relay, next to its binary. It lists every crate of
 | clap_builder | 4.6.7 | MIT OR Apache-2.0 |
 | clap_derive | 4.6.9 | MIT OR Apache-2.0 |
 | clap_lex | 1.1.2 | MIT OR Apache-2.0 |
+| cmake | 0.1.58 | MIT OR Apache-2.0 |
 | colorchoice | 1.0.5 | MIT OR Apache-2.0 |
 | const-oid | 0.9.6 | Apache-2.0 OR MIT |
 | core-foundation | 0.10.1 | MIT OR Apache-2.0 |
@@ -106,6 +112,7 @@ copy of the relay, next to its binary. It lists every crate of
 | deranged | 0.5.9 | MIT OR Apache-2.0 |
 | digest | 0.10.7 | MIT OR Apache-2.0 |
 | displaydoc | 0.2.7 | MIT OR Apache-2.0 |
+| dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | ed25519 | 2.2.3 | Apache-2.0 OR MIT |
 | ed25519-dalek | 2.2.0 | BSD-3-Clause |
 | either | 1.19.0 | MIT OR Apache-2.0 |
@@ -116,6 +123,7 @@ copy of the relay, next to its binary. It lists every crate of
 | find-msvc-tools | 0.1.15 | MIT OR Apache-2.0 |
 | foldhash | 0.2.0 | Zlib |
 | form_urlencoded | 1.2.3 | MIT OR Apache-2.0 |
+| fs_extra | 1.3.0 | MIT |
 | futures | 0.3.34 | MIT OR Apache-2.0 |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 |
 | futures-core | 0.3.34 | MIT OR Apache-2.0 |
@@ -154,6 +162,7 @@ copy of the relay, next to its binary. It lists every crate of
 | is_terminal_polyfill | 1.70.2 | MIT OR Apache-2.0 |
 | itertools | 0.15.0 | MIT OR Apache-2.0 |
 | itoa | 1.0.19 | MIT OR Apache-2.0 |
+| jobserver | 0.1.35 | MIT OR Apache-2.0 |
 | js-sys | 0.3.107 | MIT OR Apache-2.0 |
 | lazy_static | 1.5.1 | MIT OR Apache-2.0 |
 | libc | 0.2.191 | MIT OR Apache-2.0 |
@@ -169,7 +178,7 @@ copy of the relay, next to its binary. It lists every crate of
 | negentropy | 0.5.3 | MIT |
 | nkeys | 0.4.5 | Apache-2.0 |
 | nom | 7.1.3 | MIT |
-| nostr | 0.45.7 | MIT |
+| nostr | 0.45.10 | MIT |
 | nu-ansi-term | 0.50.3 | MIT |
 | nuid | 0.5.0 | Apache-2.0 |
 | num-bigint | 0.4.8 | MIT OR Apache-2.0 |
@@ -190,6 +199,7 @@ copy of the relay, next to its binary. It lists every crate of
 | pin-project-internal | 1.2.0 | Apache-2.0 OR MIT |
 | pin-project-lite | 0.2.18 | Apache-2.0 OR MIT |
 | pkcs8 | 0.10.2 | Apache-2.0 OR MIT |
+| pkg-config | 0.3.34 | MIT OR Apache-2.0 |
 | poly1305 | 0.8.0 | Apache-2.0 OR MIT |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT |
 | potential_utf | 0.1.6 | Unicode-3.0 |
@@ -235,7 +245,7 @@ copy of the relay, next to its binary. It lists every crate of
 | serde | 1.0.229 | MIT OR Apache-2.0 |
 | serde_core | 1.0.229 | MIT OR Apache-2.0 |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 |
 | serde_nanos | 0.1.4 | MIT OR Apache-2.0 |
 | serde_repr | 0.1.21 | MIT OR Apache-2.0 |
 | sha1 | 0.10.7 | MIT OR Apache-2.0 |
